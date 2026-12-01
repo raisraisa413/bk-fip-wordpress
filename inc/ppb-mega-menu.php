@@ -1169,7 +1169,7 @@ if (!function_exists('ppb_render_mega_menu_admin_page')) {
                         <p style="font-size:13px;color:#64748b;margin:0 0 16px;line-height:1.5;">
                             Menu sedang <strong>Aktif</strong> dengan total <strong><?php echo esc_html($total_items); ?> item tautan</strong>. Perubahan yang Anda simpan di Menu Editor akan langsung tayang seketika.
                         </p>
-                        <a href="<?php echo admin_url('nav-menus.php?action=edit&menu=' . (int)$assigned_id); ?>" class="button button-primary button-hero" style="background:#0D3B22;border-color:#0D3B22;box-shadow:none;text-shadow:none;font-weight:700;border-radius:8px;">
+                        <a href="<?php echo esc_url(admin_url('nav-menus.php?action=edit&menu=' . (int)$assigned_id)); ?>" class="button button-primary button-hero" style="background:#0D3B22;border-color:#0D3B22;box-shadow:none;text-shadow:none;font-weight:700;border-radius:8px;">
                             ⚙️ Buka Editor Menu (Drag & Drop)
                         </a>
                     <?php else : ?>
@@ -1405,7 +1405,7 @@ add_action('admin_notices', function() {
                             ⚡ Sinkronkan Menu Standar Mega Menu
                         </button>
                     </form>
-                    <a href="<?php echo admin_url('admin.php?page=ppb-mega-menu-manager'); ?>" class="button" style="margin-left:6px;">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mega-menu-manager')); ?>" class="button" style="margin-left:6px;">
                         Bantuan &amp; Panduan
                     </a>
                 </div>

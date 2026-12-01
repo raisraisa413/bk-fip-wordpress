@@ -12,326 +12,22 @@ if (!defined('ABSPATH')) exit;
 
 /**
  * --------------------------------------------------------------------------
- * WP-STAGING DEV ENVIRONMENT HANDLER (/yamato)
+ * STAGING COMPATIBILITY STUBS
  * --------------------------------------------------------------------------
- * Ensures all generated URLs (home_url, site_url, page content links)
- * retain the '/yamato' prefix when running on staging so links never leak
- * to the production main domain (bk-fip.unm.ac.id/).
+ * Lingkungan staging (/yamato) telah dinonaktifkan. Fungsi stub dipertahankan
+ * untuk kompatibilitas mundur tanpa menulis .htaccess atau mengubah URL.
  */
 if (!function_exists('ppb_is_yamato_staging')) {
     function ppb_is_yamato_staging() {
-        static $is_staging = null;
-        if ($is_staging !== null) return $is_staging;
-
-        $host   = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
-        $req    = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
-        $script = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
-
-        // Detect if running inside WP-Staging (/yamato)
-        if (
-            strpos($req, '/yamato') !== false ||
-            strpos($script, '/yamato') !== false ||
-            strpos(__DIR__, 'yamato') !== false ||
-            (defined('WPSTG_DEV') && WPSTG_DEV) ||
-            (defined('WP_ENVIRONMENT_TYPE') && WP_ENVIRONMENT_TYPE === 'staging')
-        ) {
-            $is_staging = true;
-        } else {
-            $is_staging = false;
-        }
-        return $is_staging;
+        return false;
     }
 }
 
 if (!function_exists('ppb_filter_yamato_url')) {
     function ppb_filter_yamato_url($url) {
-        if (empty($url) || !ppb_is_yamato_staging()) {
-            return $url;
-        }
-
-        // External protocols, anchors, mailto, tel, javascript
-        if (strpos($url, '#') === 0 || strpos($url, 'mailto:') === 0 || strpos($url, 'tel:') === 0 || strpos($url, 'javascript:') === 0) {
-            return $url;
-        }
-
-        // Protocol-relative external URLs
-        if (strpos($url, '//') === 0 && strpos($url, '//bk-fip.unm.ac.id') === false) {
-            return $url;
-        }
-
-        $parsed = parse_url($url);
-        $host = isset($parsed['host']) ? $parsed['host'] : '';
-
-        // Root-relative URL starting with /
-        if (empty($host) && strpos($url, '/') === 0) {
-            if (strpos($url, '/yamato/') === 0 || $url === '/yamato') {
-                return $url;
-            }
-            return '/yamato' . ($url === '/' ? '/' : $url);
-        }
-
-        // Full URL with domain
-        $current_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'bk-fip.unm.ac.id';
-        if ($host === 'bk-fip.unm.ac.id' || $host === $current_host || empty($host)) {
-            $path = isset($parsed['path']) ? $parsed['path'] : '/';
-            if (strpos($path, '/yamato/') === 0 || $path === '/yamato') {
-                return $url;
-            }
-            $new_path = '/yamato' . ('/' . ltrim($path, '/'));
-            $scheme = isset($parsed['scheme']) ? $parsed['scheme'] . '://' : '//';
-            $port = isset($parsed['port']) ? ':' . $parsed['port'] : '';
-            $query = isset($parsed['query']) ? '?' . $parsed['query'] : '';
-            $fragment = isset($parsed['fragment']) ? '#' . $parsed['fragment'] : '';
-            return $scheme . $host . $port . $new_path . $query . $fragment;
-        }
-
         return $url;
     }
 }
-
-// 1. Force home and siteurl options to include /yamato on staging
-add_filter('pre_option_home', function($val) {
-    if (ppb_is_yamato_staging()) {
-        return 'https://bk-fip.unm.ac.id/yamato';
-    }
-    return $val;
-}, 99);
-
-add_filter('pre_option_siteurl', function($val) {
-    if (ppb_is_yamato_staging()) {
-        return 'https://bk-fip.unm.ac.id/yamato';
-    }
-    return $val;
-}, 99);
-
-// 2. Attach filters to WordPress core URL functions
-add_filter('home_url', function($url, $path = '', $orig_scheme = null, $blog_id = null) {
-    return ppb_filter_yamato_url($url);
-}, 99, 4);
-
-add_filter('site_url', function($url, $path = '', $scheme = null, $blog_id = null) {
-    return ppb_filter_yamato_url($url);
-}, 99, 4);
-
-// 3. Prevent wp_redirect from escaping /yamato
-add_filter('wp_redirect', function($location, $status = 302) {
-    if (ppb_is_yamato_staging()) {
-        return ppb_filter_yamato_url($location);
-    }
-    return $location;
-}, 99, 2);
-
-// Filter custom navigation menus from WP Admin (Appearance > Menus)
-add_filter('wp_get_nav_menu_items', function($items) {
-    if (empty($items) || !is_array($items) || !ppb_is_yamato_staging()) {
-        return $items;
-    }
-    foreach ($items as &$item) {
-        if (!empty($item->url)) {
-            $item->url = ppb_filter_yamato_url($item->url);
-        }
-    }
-    unset($item);
-    return $items;
-}, 99);
-
-add_filter('nav_menu_link_attributes', function($atts, $item = null, $args = null, $depth = 0) {
-    if (ppb_is_yamato_staging() && !empty($atts['href'])) {
-        $atts['href'] = ppb_filter_yamato_url($atts['href']);
-    }
-    return $atts;
-}, 99, 4);
-
-add_filter('page_link', function($url, $post_id = 0, $sample = false) {
-    return ppb_filter_yamato_url($url);
-}, 99, 3);
-
-add_filter('post_link', function($url, $post = null, $leavename = false) {
-    return ppb_filter_yamato_url($url);
-}, 99, 3);
-
-add_filter('post_type_link', function($url, $post = null, $leavename = false, $sample = false) {
-    return ppb_filter_yamato_url($url);
-}, 99, 4);
-
-add_filter('the_content', function($content) {
-    if (empty($content) || !ppb_is_yamato_staging()) {
-        return $content;
-    }
-
-    // 1. Rewrite root-relative links: href="/path" -> href="/yamato/path"
-    $content = preg_replace_callback('/href=(["\'])(\/[^"\']*)\1/i', function($matches) {
-        $quote = $matches[1];
-        $href = $matches[2];
-        if (strpos($href, '//') === 0 || strpos($href, '/yamato/') === 0 || $href === '/yamato') {
-            return 'href=' . $quote . $href . $quote;
-        }
-        return 'href=' . $quote . '/yamato' . ($href === '/' ? '/' : $href) . $quote;
-    }, $content);
-
-    // 2. Rewrite full domain links: href="https://bk-fip.unm.ac.id/path" -> href="https://bk-fip.unm.ac.id/yamato/path"
-    $content = preg_replace_callback('/href=(["\'])(https?:\/\/bk-fip\.unm\.ac\.id)(\/[^"\']*)\1/i', function($matches) {
-        $quote = $matches[1];
-        $domain = $matches[2];
-        $path = $matches[3];
-        if (strpos($path, '/yamato/') === 0 || $path === '/yamato') {
-            return 'href=' . $quote . $domain . $path . $quote;
-        }
-        return 'href=' . $quote . $domain . '/yamato' . ($path === '/' ? '/' : $path) . $quote;
-    }, $content);
-
-    return $content;
-}, 99);
-
-// Staging init safeguards: unconditionally block canonical redirects and ensure permalinks & .htaccess
-add_action('template_redirect', function() {
-    if (ppb_is_yamato_staging() || strpos($_SERVER['REQUEST_URI'], '/yamato') !== false) {
-        remove_action('template_redirect', 'redirect_canonical');
-    }
-}, 1);
-
-add_filter('redirect_canonical', function($redirect_url, $requested_url) {
-    if (
-        ppb_is_yamato_staging() ||
-        strpos($_SERVER['REQUEST_URI'], '/yamato') !== false ||
-        (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'bk-fip.unm.ac.id') !== false)
-    ) {
-        return false;
-    }
-    return $redirect_url;
-}, 1, 2);
-
-add_action('init', function() {
-    if (!ppb_is_yamato_staging() && strpos($_SERVER['REQUEST_URI'], '/yamato') === false) return;
-
-    // Auto-create staging .htaccess in multiple potential paths
-    $potential_paths = array();
-    $wp_root = dirname(dirname(dirname(__DIR__)));
-    $potential_paths[] = $wp_root . '/.htaccess';
-    $potential_paths[] = $wp_root . '/yamato/.htaccess';
-    if (defined('ABSPATH')) {
-        $potential_paths[] = rtrim(ABSPATH, '/') . '/.htaccess';
-        $potential_paths[] = rtrim(ABSPATH, '/') . '/yamato/.htaccess';
-    }
-    if (isset($_SERVER['DOCUMENT_ROOT'])) {
-        $potential_paths[] = rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/yamato/.htaccess';
-    }
-
-    $rules = "# BEGIN WordPress Staging /yamato\n" .
-             "<IfModule mod_rewrite.c>\n" .
-             "RewriteEngine On\n" .
-             "RewriteBase /yamato/\n" .
-             "RewriteRule ^index\\.php$ - [L]\n" .
-             "RewriteCond %{REQUEST_FILENAME} !-f\n" .
-             "RewriteCond %{REQUEST_FILENAME} !-d\n" .
-             "RewriteRule . /yamato/index.php [L]\n" .
-             "</IfModule>\n" .
-             "# END WordPress Staging /yamato\n";
-
-    $written_any = false;
-    foreach ($potential_paths as $p) {
-        $dir = dirname($p);
-        if (is_dir($dir) && is_writable($dir)) {
-            if (!file_exists($p) || strpos(@file_get_contents($p), 'RewriteBase /yamato/') === false) {
-                if (@file_put_contents($p, $rules) !== false) {
-                    $written_any = true;
-                }
-            } else {
-                $written_any = true;
-            }
-        }
-    }
-
-    // Auto-activate post-name permalinks if currently plain
-    if (get_option('permalink_structure') === '') {
-        global $wp_rewrite;
-        if ($wp_rewrite) {
-            $wp_rewrite->set_permalink_structure('/%postname%/');
-            $wp_rewrite->flush_rules(true);
-        }
-    }
-}, 1);
-
-// Admin 1-Click Fixer Handler for Staging /yamato
-add_action('admin_init', function() {
-    if (isset($_GET['fix_yamato_htaccess']) && current_user_can('manage_options')) {
-        $rules = "# BEGIN WordPress Staging /yamato\n" .
-                 "<IfModule mod_rewrite.c>\n" .
-                 "RewriteEngine On\n" .
-                 "RewriteBase /yamato/\n" .
-                 "RewriteRule ^index\\.php$ - [L]\n" .
-                 "RewriteCond %{REQUEST_FILENAME} !-f\n" .
-                 "RewriteCond %{REQUEST_FILENAME} !-d\n" .
-                 "RewriteRule . /yamato/index.php [L]\n" .
-                 "</IfModule>\n" .
-                 "# END WordPress Staging /yamato\n";
-        $wp_root = dirname(dirname(dirname(__DIR__)));
-        $paths = [
-            $wp_root . '/.htaccess',
-            $wp_root . '/yamato/.htaccess',
-            (defined('ABSPATH') ? rtrim(ABSPATH, '/') . '/.htaccess' : ''),
-            (defined('ABSPATH') ? rtrim(ABSPATH, '/') . '/yamato/.htaccess' : ''),
-            (isset($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/yamato/.htaccess' : '')
-        ];
-        $success = false;
-        foreach ($paths as $p) {
-            if (!empty($p) && is_dir(dirname($p)) && is_writable(dirname($p))) {
-                if (@file_put_contents($p, $rules) !== false) {
-                    $success = true;
-                }
-            }
-        }
-        update_option('permalink_structure', '/%postname%/');
-        flush_rewrite_rules(true);
-        wp_safe_redirect(admin_url('options-permalink.php?yamato_fixed=' . ($success ? '1' : '0')));
-        exit;
-    }
-});
-
-// Auto-patch and intercept links in WP-Admin as well
-add_action('admin_footer', function() {
-    if (!ppb_is_yamato_staging()) return;
-    ?>
-    <script>
-    (function() {
-        function fixYamatoUrl(url) {
-            if (!url) return url;
-            if (url.indexOf('#') === 0 || url.indexOf('mailto:') === 0 || url.indexOf('javascript:') === 0) return url;
-            if (url.indexOf('://bk-fip.unm.ac.id') !== -1) {
-                try {
-                    var u = new URL(url);
-                    if (u.pathname.indexOf('/yamato/') !== 0 && u.pathname !== '/yamato') {
-                        u.pathname = '/yamato' + (u.pathname === '/' ? '/' : u.pathname);
-                        return u.toString();
-                    }
-                } catch(e) {}
-            }
-            return url;
-        }
-        function patchAdminLinks() {
-            var links = document.querySelectorAll('a[href]');
-            for (var i = 0; i < links.length; i++) {
-                var raw = links[i].getAttribute('href');
-                var fixed = fixYamatoUrl(raw);
-                if (fixed !== raw) links[i].setAttribute('href', fixed);
-            }
-        }
-        patchAdminLinks();
-        document.addEventListener('click', function(e) {
-            var a = e.target.closest('a');
-            if (!a) return;
-            var href = a.getAttribute('href');
-            var fixed = fixYamatoUrl(href);
-            if (fixed !== href) {
-                e.preventDefault();
-                e.stopPropagation();
-                window.location.href = fixed;
-            }
-        }, true);
-    })();
-    </script>
-    <?php
-});
 
 // Force theme's own header and footer over any lingering Elementor Header Footer Builder templates
 add_filter('enable_hfe_render_header', '__return_false', 99999);
@@ -1571,13 +1267,22 @@ add_filter('the_content', function($content) {
 
 // =============================================================================
 
+if (!function_exists('ppb_can_manual_sync')) {
+function ppb_can_manual_sync() {
+    return is_user_logged_in()
+        && current_user_can('manage_options')
+        && !empty($_GET['ppb_sync_nonce'])
+        && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['ppb_sync_nonce'])), 'ppb_sync_pages_action');
+}
+}
+
 function ppb_auto_sync_pages_content() {
 
     global $wpdb;
 
 
 
-    $force = !empty($_GET['sync_ppb_content']) || !empty($_GET['refresh_pages']);
+    $force = ppb_can_manual_sync() && (!empty($_GET['sync_ppb_content']) || !empty($_GET['refresh_pages']));
 
     $synced_version = get_option('ppb_content_synced_version');
 
@@ -1652,7 +1357,7 @@ function ppb_auto_sync_pages_content() {
             if ($existing_id) {
 
                 $is_wfie_edited = !empty(get_post_meta($existing_id, '_wfie_custom_edited', true));
-                if (!$is_wfie_edited || !empty($_GET['force_reset_wfie'])) {
+                if (!$is_wfie_edited || (ppb_can_manual_sync() && !empty($_GET['force_reset_wfie']))) {
                     $wpdb->update(
 
                         $wpdb->posts,
@@ -1832,7 +1537,7 @@ function ppb_auto_sync_pages_content() {
             if ($existing_id) {
 
                 $is_wfie_edited = !empty(get_post_meta($existing_id, '_wfie_custom_edited', true));
-                if (!$is_wfie_edited || !empty($_GET['force_reset_wfie'])) {
+                if (!$is_wfie_edited || (ppb_can_manual_sync() && !empty($_GET['force_reset_wfie']))) {
                     $wpdb->update(
 
                         $wpdb->posts,
@@ -1998,7 +1703,7 @@ function ppb_auto_sync_pages_content() {
 
 
 
-    if ($force || !is_admin()) {
+    if ($force) {
 
         add_action('admin_notices', function() {
 
@@ -2023,13 +1728,6 @@ add_filter('template_include', function($template) {
     if (!is_admin()) {
         $req_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
         $path = trim(parse_url($req_uri, PHP_URL_PATH), '/');
-
-        // Normalize WP-Staging /yamato subfolder prefix
-        if (strpos($path, 'yamato/') === 0) {
-            $path = substr($path, 7);
-        } elseif ($path === 'yamato') {
-            $path = '';
-        }
 
         // 1. FRONT PAGE / HOME
         if (is_front_page() || empty($path)) {
@@ -2242,12 +1940,11 @@ add_filter('template_include', function($template) {
                 }
             } elseif ($dosen_id && $clean_dosen_content !== '') {
                 $db_content = (string)$wpdb->get_var($wpdb->prepare("SELECT post_content FROM $wpdb->posts WHERE ID = %d", $dosen_id));
+                $can_manual_sync = ppb_can_manual_sync();
                 $needs_repair = (strpos($db_content, 'bk-dosen-card-name') === false)
                     || (strpos($db_content, 'bk-dosen-dossier-data') !== false)
                     || (strlen($db_content) < (strlen($clean_dosen_content) - 150))
-                    || !empty($_GET['refresh_pages'])
-                    || !empty($_GET['refresh_dosen'])
-                    || !empty($_GET['sync_ppb_content']);
+                    || ($can_manual_sync && (!empty($_GET['refresh_pages']) || !empty($_GET['refresh_dosen']) || !empty($_GET['sync_ppb_content'])));
                 if ($needs_repair) {
                     $wpdb->update(
                         $wpdb->posts,
@@ -2399,16 +2096,16 @@ add_filter('template_include', function($template) {
                             $expected_len = strlen($clean_matched_content);
                             $actual_len = strlen($db_content);
                             $has_legacy_subnav = (strpos($clean_matched_content, 'bk-page-head') !== false && (strpos($db_content, 'bk-page-head') === false || strpos($db_content, 'bk-subnav-sticky-wrap') !== false));
+                            $can_manual_sync = ppb_can_manual_sync();
                             $needs_db_repair = (!$is_wfie_edited && (
                                                  ($actual_len < ($expected_len - 150))
                                                  || $has_legacy_subnav
                                                  || ($matched_page['slug'] === 'struktur' && strpos($db_content, 'Bagan Kepemimpinan') === false)
                                                  || ($matched_page['slug'] === 'roadmap' && strpos($db_content, '3 Pilar Kepakaran') === false)
                                                  || (strpos($db_content, 'bk-page-wrapper') === false)
-                                                 || !empty($_GET['refresh_pages'])
-                                                 || !empty($_GET['sync_ppb_content'])
+                                                 || ($can_manual_sync && (!empty($_GET['refresh_pages']) || !empty($_GET['sync_ppb_content'])))
                                              ))
-                                             || !empty($_GET['force_reset_wfie']);
+                                             || ($can_manual_sync && !empty($_GET['force_reset_wfie']));
 
                             if ($needs_db_repair) {
                                 $wpdb->update($wpdb->posts, array(
@@ -2979,12 +2676,43 @@ function bk_fip_apply_sinta_updates($updates) {
         }
     }
 
+    $sanitize_sinta_node = function($val, $key_name = '') use (&$sanitize_sinta_node) {
+        if (is_int($val) || is_float($val) || is_bool($val) || $val === null) {
+            return $val;
+        }
+        if (is_array($val)) {
+            $clean_arr = array();
+            foreach ($val as $k => $v) {
+                $clean_key = is_int($k) ? $k : sanitize_key((string) $k);
+                if ($clean_key === '' && !is_int($k)) {
+                    $clean_key = sanitize_text_field((string) $k);
+                }
+                $clean_arr[$clean_key] = $sanitize_sinta_node($v, is_string($k) ? strtolower($k) : '');
+            }
+            return $clean_arr;
+        }
+        $str = trim((string) $val);
+        $is_url_field = ($key_name === 'url' || $key_name === 'link' || $key_name === 'href' || substr($key_name, -4) === '_url' || substr($key_name, -5) === '_link');
+        if ($is_url_field) {
+            if ($str === '') return '';
+            if (strpos($str, '/') === 0 && strpos($str, '//') !== 0) {
+                return '/' . ltrim(sanitize_text_field($str), '/');
+            }
+            $scheme = strtolower((string) wp_parse_url($str, PHP_URL_SCHEME));
+            if (!in_array($scheme, array('http', 'https'), true)) {
+                return '';
+            }
+            return esc_url_raw($str, array('http', 'https'));
+        }
+        return sanitize_text_field($str);
+    };
+
     $updated_count = 0;
     $now = current_time('mysql');
 
     foreach ($dosen_list as &$d) {
         $slug = sanitize_title($d['slug'] ?? '');
-        $sid  = bk_fip_extract_sinta_id($d);
+        $sid  = preg_replace('/[^0-9A-Za-z_-]/', '', (string) bk_fip_extract_sinta_id($d));
 
         $match = null;
         if ($slug !== '' && isset($by_slug[$slug])) {
@@ -3001,23 +2729,24 @@ function bk_fip_apply_sinta_updates($updates) {
             $d['sinta_id'] = $sid;
         }
         if (empty($d['sinta_url']) && !empty($d['sinta_id'])) {
-            $d['sinta_url'] = 'https://sinta.kemdiktisaintek.go.id/authors/profile/' . $d['sinta_id'];
+            $safe_sid = preg_replace('/[^0-9A-Za-z_-]/', '', (string) $d['sinta_id']);
+            $d['sinta_url'] = 'https://sinta.kemdiktisaintek.go.id/authors/profile/' . $safe_sid;
         }
 
         if (isset($match['sinta_metrics']) && is_array($match['sinta_metrics'])) {
-            $d['sinta_metrics'] = $match['sinta_metrics'];
+            $d['sinta_metrics'] = $sanitize_sinta_node($match['sinta_metrics']);
         }
         if (isset($match['publikasi']) && is_array($match['publikasi'])) {
-            $d['publikasi'] = $match['publikasi'];
+            $d['publikasi'] = $sanitize_sinta_node($match['publikasi']);
         }
         if (isset($match['penelitian']) && is_array($match['penelitian'])) {
-            $d['penelitian'] = $match['penelitian'];
+            $d['penelitian'] = $sanitize_sinta_node($match['penelitian']);
         }
         if (isset($match['pengabdian']) && is_array($match['pengabdian'])) {
-            $d['pengabdian'] = $match['pengabdian'];
+            $d['pengabdian'] = $sanitize_sinta_node($match['pengabdian']);
         }
         if (isset($match['buku']) && is_array($match['buku'])) {
-            $d['buku'] = $match['buku'];
+            $d['buku'] = $sanitize_sinta_node($match['buku']);
         }
 
         $d['stat'] = array(
@@ -3701,12 +3430,6 @@ function bk_fip_is_dosen_roster_page() {
         $path = substr($path, strlen($home_path));
     }
     $path = trim($path, '/');
-    if (strpos($path, 'yamato/') === 0) {
-        $path = substr($path, 7);
-    } elseif ($path === 'yamato') {
-        $path = '';
-    }
-    $path = trim($path, '/');
     if ($path === 'profil/dosen' || $path === 'dosen') {
         return true;
     }
@@ -3776,9 +3499,8 @@ window.BK_DOSEN_DOSSIER = <?php echo $dossier_json; ?>;
     var activeJenjang = "all";
     var totalAll = gridEl ? gridEl.querySelectorAll(".bk-dosen-card-item").length : <?php echo (int)$total_all; ?>;
 
-    var bp = window.location.pathname.indexOf("/yamato/") === 0 ? "/yamato" : "";
-    function routeUrl(p) { return (bp && p && p.indexOf("/") === 0 && p.indexOf(bp + "/") !== 0) ? (bp + p) : p; }
-    function assetUrl(u) { return (bp && u && u.indexOf("/wp-content/") === 0 && u.indexOf(bp + "/") !== 0) ? (bp + u) : u; }
+    function routeUrl(p) { return p; }
+    function assetUrl(u) { return u; }
 
     function initAvatars() {
         var grid = document.getElementById("bk-dosen-grid");
@@ -5340,78 +5062,18 @@ function bk_fip_render_sync_dosen_page() {
 }
 
 /**
- * Seamless Local Tunnel & Live Link Support (localsite.io, ngrok, loca.lt)
- * Allows testing via feline-trains.localsite.io without canonical redirects or broken URLs.
+ * Rewrite leftover local development domain URLs (bk-fip.local) in post content
+ * using the configured WordPress home_url() rather than request Host headers.
  */
-function bk_get_active_tunnel_host() {
-    $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '';
-    if (!empty($host) && (strpos($host, 'localsite.io') !== false || strpos($host, 'ngrok') !== false || strpos($host, 'loca.lt') !== false || strpos($host, '.ts.net') !== false || strpos($host, 'raisardhi') !== false || strpos($host, '100.') === 0 || strpos($host, ':10004') !== false)) {
-        return $host;
-    }
-    return false;
-}
-
-add_action('init', function() {
-    if (bk_get_active_tunnel_host()) {
-        remove_action('template_redirect', 'redirect_canonical');
-    }
-}, 1);
-
-add_filter('home_url', function($url, $path, $orig_scheme, $blog_id = null) {
-    $tunnel_host = bk_get_active_tunnel_host();
-    if ($tunnel_host) {
-        $proto = (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-        $clean_path = '/' . ltrim($path, '/');
-        return $proto . '://' . $tunnel_host . ($clean_path === '/' ? '' : $clean_path);
-    }
-    return $url;
-}, 99, 4);
-
-add_filter('site_url', function($url, $path, $scheme, $blog_id = null) {
-    $tunnel_host = bk_get_active_tunnel_host();
-    if ($tunnel_host) {
-        $proto = (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-        $clean_path = '/' . ltrim($path, '/');
-        return $proto . '://' . $tunnel_host . ($clean_path === '/' ? '' : $clean_path);
-    }
-    return $url;
-}, 99, 4);
-
 add_filter('the_content', function($content) {
     if (empty($content) || !is_string($content)) return $content;
-    $tunnel_host = bk_get_active_tunnel_host();
-    if ($tunnel_host) {
-        $proto = (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-        $target_url = $proto . '://' . $tunnel_host;
-    } else {
-        $target_url = rtrim(home_url(), '/');
-    }
+    $target_url = rtrim(home_url(), '/');
     $content = str_replace('http://bk-fip.local/', $target_url . '/', $content);
     $content = str_replace('https://bk-fip.local/', $target_url . '/', $content);
     $content = str_replace('http://bk-fip.local', $target_url, $content);
     $content = str_replace('https://bk-fip.local', $target_url, $content);
     return $content;
 }, 99);
-
-
-function bk_rewrite_tunnel_asset_url($url) {
-    if (empty($url) || !is_string($url)) return $url;
-    $tunnel_host = bk_get_active_tunnel_host();
-    if ($tunnel_host) {
-        $proto = (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-        $target_url = $proto . '://' . $tunnel_host;
-    } else {
-        $target_url = rtrim(home_url(), '/');
-    }
-    $url = str_replace('http://bk-fip.local/', $target_url . '/', $url);
-    $url = str_replace('https://bk-fip.local/', $target_url . '/', $url);
-    $url = str_replace('http://bk-fip.local', $target_url, $url);
-    $url = str_replace('https://bk-fip.local', $target_url, $url);
-    return $url;
-}
-foreach (array('style_loader_src', 'script_loader_src', 'plugins_url', 'content_url', 'template_directory_uri', 'stylesheet_directory_uri') as $bk_hook) {
-    add_filter($bk_hook, 'bk_rewrite_tunnel_asset_url', 99);
-}
 
 /**
  * PARSER SUMBER VIDEO SPOTLIGHT (YOUTUBE, GOOGLE DRIVE, VIMEO, DIRECT MP4)
@@ -5509,10 +5171,10 @@ add_action('init', function() {
     if (get_option('bk_local_url_cleaned_v2') !== '1') {
         global $wpdb;
         $home = rtrim(home_url(), '/');
-        $wpdb->query("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'http://bk-fip.local/', '{$home}/') WHERE post_content LIKE '%bk-fip.local%'");
-        $wpdb->query("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'https://bk-fip.local/', '{$home}/') WHERE post_content LIKE '%bk-fip.local%'");
-        $wpdb->query("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'http://bk-fip.local', '{$home}') WHERE post_content LIKE '%bk-fip.local%'");
-        $wpdb->query("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'https://bk-fip.local', '{$home}') WHERE post_content LIKE '%bk-fip.local%'");
+        $wpdb->query($wpdb->prepare("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'http://bk-fip.local/', %s) WHERE post_content LIKE %s", $home . '/', '%bk-fip.local%'));
+        $wpdb->query($wpdb->prepare("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'https://bk-fip.local/', %s) WHERE post_content LIKE %s", $home . '/', '%bk-fip.local%'));
+        $wpdb->query($wpdb->prepare("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'http://bk-fip.local', %s) WHERE post_content LIKE %s", $home, '%bk-fip.local%'));
+        $wpdb->query($wpdb->prepare("UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, 'https://bk-fip.local', %s) WHERE post_content LIKE %s", $home, '%bk-fip.local%'));
         update_option('bk_local_url_cleaned_v2', '1', false);
     }
 }, 5);

@@ -189,23 +189,11 @@ $home_path = parse_url(home_url(), PHP_URL_PATH) ?: '';
 if (!empty($home_path) && strpos($req_path, $home_path) === 0) {
     $req_path = substr($req_path, strlen($home_path));
 }
-if (strpos($req_path, '/yamato/') === 0) {
-    $req_path = substr($req_path, 7);
-} elseif ($req_path === '/yamato') {
-    $req_path = '/';
-}
 $current_path = trim($req_path, '/');
 $is_home = is_front_page() || is_home() || $current_path === '' || $current_path === 'beranda';
 
 if (!function_exists('ppb_filter_yamato_url')) {
     function ppb_filter_yamato_url($url) {
-        if (empty($url) || $url === '#') return $url;
-        $req = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
-        $in_yamato = (strpos($req, '/yamato') === 0 || strpos(home_url(), '/yamato') !== false);
-        if (!$in_yamato) return $url;
-        if (strpos($url, '/') === 0 && strpos($url, '//') !== 0 && strpos($url, '/yamato') !== 0) {
-            return '/yamato' . $url;
-        }
         return $url;
     }
 }
@@ -221,11 +209,6 @@ if (!function_exists('ppb_nav_is_active')) {
         $home_path = parse_url(home_url(), PHP_URL_PATH) ?? '';
         if (!empty($home_path) && strpos($m_path, $home_path) === 0) {
             $m_path = substr($m_path, strlen($home_path));
-        }
-        if (strpos($m_path, '/yamato/') === 0) {
-            $m_path = substr($m_path, 7);
-        } elseif ($m_path === '/yamato') {
-            $m_path = '/';
         }
         $m_path = trim($m_path, '/');
 
@@ -318,11 +301,6 @@ $search_index = function_exists('bk_fip_get_search_index') ? bk_fip_get_search_i
                 $p_norm   = parse_url($p_url, PHP_URL_PATH) ?: '';
                 if (!empty($home_path) && strpos($p_norm, $home_path) === 0) {
                     $p_norm = substr($p_norm, strlen($home_path));
-                }
-                if (strpos($p_norm, '/yamato/') === 0) {
-                    $p_norm = substr($p_norm, 7);
-                } elseif ($p_norm === '/yamato') {
-                    $p_norm = '/';
                 }
                 $p_norm = trim($p_norm, '/');
                 $is_hub_current = (!$is_home && $p_norm !== '' && $p_norm === $current_path);
@@ -454,11 +432,6 @@ $search_index = function_exists('bk_fip_get_search_index') ? bk_fip_get_search_i
         $p_norm   = parse_url($p_url, PHP_URL_PATH) ?: '';
         if (!empty($home_path) && strpos($p_norm, $home_path) === 0) {
             $p_norm = substr($p_norm, strlen($home_path));
-        }
-        if (strpos($p_norm, '/yamato/') === 0) {
-            $p_norm = substr($p_norm, 7);
-        } elseif ($p_norm === '/yamato') {
-            $p_norm = '/';
         }
         $p_norm = trim($p_norm, '/');
         $is_hub_current = (!$is_home && $p_norm !== '' && $p_norm === $current_path);
@@ -736,41 +709,5 @@ window.BK_SEARCH_INDEX = <?php echo wp_json_encode($search_index); ?>;
             window.bkCloseCommandSearch();
         }
     });
-
-    // 5. Auto-lock all navigation links to /yamato staging environment when accessed under /yamato
-    (function() {
-        var isYamato = (window.location.pathname.indexOf('/yamato') === 0 || window.location.href.indexOf('/yamato') !== -1);
-        if (!isYamato) return;
-        function fixYamatoUrl(url) {
-            if (!url) return url;
-            if (url.indexOf('#') === 0 || url.indexOf('mailto:') === 0 || url.indexOf('tel:') === 0 || url.indexOf('javascript:') === 0) return url;
-            if (url.indexOf('//') === 0 && url.indexOf('//bk-fip.unm.ac.id') === -1) return url;
-            if (url.indexOf('/') === 0) {
-                if (url.indexOf('/yamato/') === 0 || url === '/yamato') return url;
-                return '/yamato' + (url === '/' ? '/' : url);
-            }
-            if (url.indexOf('://bk-fip.unm.ac.id') !== -1) {
-                try {
-                    var u = new URL(url);
-                    if (u.pathname.indexOf('/yamato/') !== 0 && u.pathname !== '/yamato') {
-                        u.pathname = '/yamato' + (u.pathname === '/' ? '/' : u.pathname);
-                        return u.toString();
-                    }
-                } catch (e) {}
-            }
-            return url;
-        }
-        function patchLinks() {
-            var links = document.querySelectorAll('a[href]');
-            for (var i = 0; i < links.length; i++) {
-                var raw = links[i].getAttribute('href');
-                var fixed = fixYamatoUrl(raw);
-                if (fixed !== raw) links[i].setAttribute('href', fixed);
-            }
-        }
-        patchLinks();
-        document.addEventListener('DOMContentLoaded', patchLinks);
-        window.addEventListener('load', patchLinks);
-    })();
 })();
 </script>

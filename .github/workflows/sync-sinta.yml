@@ -32,9 +32,10 @@ jobs:
         env:
           WP_SITE_URL: ${{ secrets.WP_SITE_URL }}
           BK_SINTA_SYNC_TOKEN: ${{ secrets.BK_SINTA_SYNC_TOKEN }}
+          INPUT_SINTA_ID: ${{ github.event.inputs.sinta_id }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.sinta_id }}" ]; then
-            ARGS="--sinta-id ${{ github.event.inputs.sinta_id }}"
+          if [ -n "$INPUT_SINTA_ID" ]; then
+            python scripts/sync_sinta.py --sinta-id "$INPUT_SINTA_ID"
+          else
+            python scripts/sync_sinta.py
           fi
-          python scripts/sync_sinta.py $ARGS

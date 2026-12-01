@@ -11,9 +11,6 @@ if (!defined('ABSPATH')) exit;
 // Deteksi rute aktif dari REQUEST_URI
 $req_uri  = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
 $req_path = trim((string) parse_url($req_uri, PHP_URL_PATH), '/');
-if (strpos($req_path, 'yamato/') === 0) {
-    $req_path = substr($req_path, 7);
-}
 
 $active_view = 'home';
 $route_map = [
