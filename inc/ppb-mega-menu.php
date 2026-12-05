@@ -1121,11 +1121,11 @@ if (!function_exists('ppb_render_mega_menu_admin_page')) {
         $preview_data = ppb_get_default_mega_menu_data();
         ?>
         <style id="ppb-megamenu-sc-fallback-css">
-            .ppb-mm-sc-wrap { --shadcn-primary:#0D3B22; --shadcn-primary-fg:#ffffff; --shadcn-card:#ffffff; --shadcn-foreground:#09090b; --shadcn-muted:#f4f4f5; --shadcn-muted-foreground:#71717a; --shadcn-border:#e4e4e7; --shadcn-input:#e4e4e7; --shadcn-radius:10px; --shadcn-radius-sm:6px; --shadcn-gold:#F5B82E; max-width:1180px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--shadcn-foreground); }
-            .ppb-mm-sc-wrap .ppb-sc-page-header { background:linear-gradient(135deg,#0D3B22 0%,#185333 100%); color:#fff; border-radius:14px; padding:24px 28px; margin-bottom:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
-            .ppb-mm-sc-wrap .ppb-sc-page-kicker { display:inline-block; background:rgba(245,184,46,0.18); color:#F5B82E; border:1px solid rgba(245,184,46,0.4); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
-            .ppb-mm-sc-wrap .ppb-sc-page-title { margin:0 0 6px; color:#fff; font-size:23px; font-weight:800; line-height:1.25; }
-            .ppb-mm-sc-wrap .ppb-sc-page-desc { margin:0; color:rgba(255,255,255,0.86); font-size:13.5px; line-height:1.55; max-width:740px; }
+            .ppb-mm-sc-wrap { --shadcn-primary:#0D3B22; --shadcn-primary-fg:#ffffff; --shadcn-card:#ffffff; --shadcn-foreground:#09090b; --shadcn-muted:#f4f4f5; --shadcn-muted-foreground:#71717a; --shadcn-border:#e4e4e7; --shadcn-input:#e4e4e7; --shadcn-radius:10px; --shadcn-radius-sm:6px; --shadcn-shadow-sm:0 1px 2px 0 rgba(0,0,0,0.05); --shadcn-gold:#F5B82E; max-width:1180px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--shadcn-foreground); }
+            .ppb-mm-sc-wrap .ppb-sc-page-header { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); padding:20px 24px; margin-bottom:18px; box-shadow:var(--shadcn-shadow-sm); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; }
+            .ppb-mm-sc-wrap .ppb-sc-page-kicker { display:inline-flex; align-items:center; gap:6px; background:var(--shadcn-muted); color:var(--shadcn-primary); border:1px solid var(--shadcn-border); border-radius:9999px; padding:2px 10px; font-size:11px; font-weight:600; margin-bottom:8px; }
+            .ppb-mm-sc-wrap .ppb-sc-page-title { margin:0 0 6px; color:var(--shadcn-foreground); font-size:22px; font-weight:700; line-height:1.25; letter-spacing:-0.02em; }
+            .ppb-mm-sc-wrap .ppb-sc-page-desc { margin:0; color:var(--shadcn-muted-foreground); font-size:13px; line-height:1.55; max-width:760px; }
             .ppb-mm-sc-wrap .ppb-sc-page-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
             .ppb-mm-sc-wrap .ppb-sc-tabs-list { display:inline-flex; flex-wrap:wrap; gap:4px; background:var(--shadcn-muted); border:1px solid var(--shadcn-border); padding:4px; border-radius:10px; margin-bottom:18px; }
             .ppb-mm-sc-wrap .ppb-sc-tab-trigger { appearance:none; border:none; background:transparent; color:var(--shadcn-muted-foreground); font-size:13px; font-weight:600; padding:7px 14px; border-radius:6px; cursor:pointer; text-decoration:none; transition:all .15s ease; }
@@ -1149,7 +1149,7 @@ if (!function_exists('ppb_render_mega_menu_admin_page')) {
             .ppb-mm-sc-wrap .ppb-sc-btn-primary { background:#0D3B22; color:#fff; border-color:#0D3B22; }
             .ppb-mm-sc-wrap .ppb-sc-btn-gold { background:#F5B82E; color:#0D3B22; border-color:#e5a925; font-weight:700; }
             .ppb-mm-sc-wrap .ppb-sc-btn-outline { background:#fff; color:var(--shadcn-foreground); border-color:var(--shadcn-border); }
-            .ppb-mm-sc-wrap .ppb-sc-btn-ghost { background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.3); }
+            .ppb-mm-sc-wrap .ppb-sc-btn-ghost { background:transparent; color:var(--shadcn-muted-foreground); border-color:transparent; }
             .ppb-mm-sc-wrap .ppb-sc-btn-danger { background:#fee2e2; color:#991b1b; border-color:#fecaca; }
             .ppb-mm-sc-wrap .ppb-sc-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:var(--shadcn-muted); color:var(--shadcn-muted-foreground); }
             .ppb-mm-sc-wrap .ppb-sc-badge-success { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; }
@@ -1182,7 +1182,7 @@ if (!function_exists('ppb_render_mega_menu_admin_page')) {
                     <?php if ($assigned_menu) : ?>
                         <a href="<?php echo esc_url(admin_url('nav-menus.php?action=edit&menu=' . (int) $assigned_id)); ?>" class="ppb-sc-btn ppb-sc-btn-gold">⚙️ Buka Editor Menu (Drag &amp; Drop)</a>
                     <?php endif; ?>
-                    <a href="<?php echo esc_url(home_url('/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-ghost">↗ Lihat Navbar Publik</a>
+                    <a href="<?php echo esc_url(home_url('/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-outline">↗ Lihat Navbar Publik</a>
                 </div>
             </div>
 

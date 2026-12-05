@@ -4176,18 +4176,21 @@ function bk_fip_render_sync_dosen_page() {
     }
     ?>
     <style id="bk-dosen-sc-fallback-css">
-        .bk-dosen-sc-wrap { --shadcn-primary:#0D3B22; --shadcn-card:#ffffff; --shadcn-foreground:#09090b; --shadcn-muted:#f4f4f5; --shadcn-muted-foreground:#71717a; --shadcn-border:#e4e4e7; --shadcn-input:#e4e4e7; --shadcn-radius:10px; --shadcn-radius-sm:6px; --shadcn-success:#15803d; --shadcn-warning:#d97706; max-width:1280px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--shadcn-foreground); }
-        .bk-dosen-sc-wrap .ppb-sc-page-header { background:linear-gradient(135deg,#0D3B22 0%,#185333 100%); color:#fff; border-radius:14px; padding:24px 28px; margin-bottom:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
-        .bk-dosen-sc-wrap .ppb-sc-page-kicker { display:inline-block; background:rgba(245,184,46,0.18); color:#F5B82E; border:1px solid rgba(245,184,46,0.4); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
-        .bk-dosen-sc-wrap .ppb-sc-page-title { margin:0 0 6px; color:#fff; font-size:23px; font-weight:800; line-height:1.25; }
-        .bk-dosen-sc-wrap .ppb-sc-page-desc { margin:0; color:rgba(255,255,255,0.86); font-size:13.5px; line-height:1.55; max-width:740px; }
+        .bk-dosen-sc-wrap { --shadcn-primary:#0D3B22; --shadcn-gold:#F5B82E; --shadcn-card:#ffffff; --shadcn-foreground:#09090b; --shadcn-fg:#09090b; --shadcn-muted:#f4f4f5; --shadcn-muted-foreground:#71717a; --shadcn-muted-fg:#71717a; --shadcn-border:#e4e4e7; --shadcn-input:#e4e4e7; --shadcn-radius:10px; --shadcn-radius-sm:6px; --shadcn-shadow-sm:0 1px 2px 0 rgba(0,0,0,0.05); --shadcn-success:#15803d; --shadcn-warning:#d97706; max-width:1280px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--shadcn-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-page-header { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); padding:20px 24px; margin-bottom:18px; box-shadow:var(--shadcn-shadow-sm); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; }
+        .bk-dosen-sc-wrap .ppb-sc-page-kicker { display:inline-flex; align-items:center; gap:6px; background:var(--shadcn-muted); color:var(--shadcn-primary); border:1px solid var(--shadcn-border); border-radius:9999px; padding:2px 10px; font-size:11px; font-weight:600; margin-bottom:8px; }
+        .bk-dosen-sc-wrap .ppb-sc-page-title { margin:0 0 6px; color:var(--shadcn-foreground); font-size:22px; font-weight:700; line-height:1.25; letter-spacing:-0.02em; }
+        .bk-dosen-sc-wrap .ppb-sc-page-desc { margin:0; color:var(--shadcn-muted-foreground); font-size:13px; line-height:1.55; max-width:760px; }
         .bk-dosen-sc-wrap .ppb-sc-page-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
         .bk-dosen-sc-wrap .ppb-sc-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:20px; }
-        .bk-dosen-sc-wrap .ppb-sc-kpi-card { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); padding:16px 18px; }
-        .bk-dosen-sc-wrap .ppb-sc-kpi-card.is-primary { border-color:rgba(13,59,34,0.3); background:linear-gradient(180deg,#ffffff 0%,#f7fbf8 100%); }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); padding:16px 18px; box-shadow:var(--shadcn-shadow-sm); }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card.is-primary { background:var(--shadcn-primary); border-color:var(--shadcn-primary); color:#ffffff; }
         .bk-dosen-sc-wrap .ppb-sc-kpi-label { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card.is-primary .ppb-sc-kpi-label { color:#F5B82E; }
         .bk-dosen-sc-wrap .ppb-sc-kpi-value { font-size:28px; font-weight:800; color:var(--shadcn-primary); line-height:1.2; margin:4px 0; }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card.is-primary .ppb-sc-kpi-value { color:#ffffff; }
         .bk-dosen-sc-wrap .ppb-sc-kpi-sub { font-size:12px; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card.is-primary .ppb-sc-kpi-sub { color:rgba(255,255,255,0.85); }
         .bk-dosen-sc-wrap .ppb-sc-card { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04); margin-bottom:20px; }
         .bk-dosen-sc-wrap .ppb-sc-card-header { padding:18px 22px; border-bottom:1px solid var(--shadcn-border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
         .bk-dosen-sc-wrap .ppb-sc-card-title { margin:0 0 4px; font-size:16px; font-weight:700; color:var(--shadcn-foreground); }
@@ -4214,7 +4217,7 @@ function bk_fip_render_sync_dosen_page() {
         .bk-dosen-sc-wrap .ppb-sc-btn-primary { background:#0D3B22; color:#fff; border-color:#0D3B22; }
         .bk-dosen-sc-wrap .ppb-sc-btn-gold { background:#F5B82E; color:#0D3B22; border-color:#e5a925; font-weight:700; }
         .bk-dosen-sc-wrap .ppb-sc-btn-outline { background:#fff; color:var(--shadcn-foreground); border-color:var(--shadcn-border); }
-        .bk-dosen-sc-wrap .ppb-sc-btn-ghost { background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.3); }
+        .bk-dosen-sc-wrap .ppb-sc-btn-ghost { background:transparent; color:var(--shadcn-muted-foreground); border-color:transparent; }
         .bk-dosen-sc-wrap .ppb-sc-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:var(--shadcn-muted); color:var(--shadcn-muted-foreground); }
         .bk-dosen-sc-wrap .ppb-sc-badge-success { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; }
         .bk-dosen-sc-wrap .ppb-sc-badge-warning { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#fef3c7; color:#92400e; }
@@ -4243,7 +4246,7 @@ function bk_fip_render_sync_dosen_page() {
                 <?php if (function_exists('ppb_render_excel_import_admin_page')) : ?>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-excel-import&dataset=dosen')); ?>" class="ppb-sc-btn ppb-sc-btn-gold">📥 Import / Export Excel &amp; JSON</a>
                 <?php endif; ?>
-                <a href="<?php echo esc_url(home_url('/profil/dosen/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-ghost">Buka Halaman Publik ↗</a>
+                <a href="<?php echo esc_url(home_url('/profil/dosen/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-outline">Buka Halaman Publik ↗</a>
             </div>
         </div>
 
