@@ -1043,14 +1043,17 @@ $page_title = $cur_bidang
                         ?>
                             <div style="display:flex;flex-direction:column;align-items:center;">
                                 <!-- Kartu Dosen Koordinator -->
-                                <a href="<?php echo esc_url(home_url('/lab-bk/bidang-' . $b_slug . '/')); ?>" style="width:100%;box-sizing:border-box;text-decoration:none;background:#F8FAFC;border:1.5px solid var(--lab-navy);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
+                                <div style="width:100%;min-height:208px;box-sizing:border-box;background:#F8FAFC;border:1.5px solid var(--lab-navy);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
                                     <?php echo $render_org_avatar($koord_card, 58); ?>
-                                    <div>
-                                        <span class="lab-pill <?php echo $b_slug === 'ekstrakurikuler' ? 'lab-pill-gold' : ''; ?>" style="margin-bottom:5px;font-size:10px;"><?php echo esc_html($b_info['icon'] . ' ' . $ks['label']); ?></span>
+                                    <div style="display:flex;flex-direction:column;align-items:center;flex:1;width:100%;">
+                                        <a href="<?php echo esc_url(home_url('/lab-bk/bidang-' . $b_slug . '/')); ?>" class="lab-pill <?php echo $b_slug === 'ekstrakurikuler' ? 'lab-pill-gold' : ''; ?>" style="margin-bottom:6px;font-size:10px;text-decoration:none;"><?php echo esc_html($b_info['icon'] . ' ' . $ks['label']); ?></a>
                                         <div style="font-size:13.5px;font-weight:800;color:var(--lab-navy);line-height:1.3;"><?php echo esc_html($koord_card['nama']); ?></div>
                                         <div style="font-size:11px;color:var(--lab-muted);margin-top:2px;">Dosen Koordinator</div>
+                                        <?php if (!empty($koord_card['url'])) : ?>
+                                            <a href="<?php echo esc_url($koord_card['url']); ?>" style="margin-top:auto;padding-top:6px;font-size:11.5px;color:var(--lab-emerald);font-weight:700;text-decoration:none;">Profil Dosen &rarr;</a>
+                                        <?php endif; ?>
                                     </div>
-                                </a>
+                                </div>
 
                                 <!-- Garis Komando Vertikal Dosen -> Peer Collaborator -->
                                 <div style="width:2px;height:20px;background:var(--lab-navy);"></div>
