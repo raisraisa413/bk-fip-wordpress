@@ -32,7 +32,9 @@ if (!function_exists('bk_home_svg_icon')) {
 }
 
 // Spotlight slides & settings
-$raw_spotlight_slides = function_exists('ppb_get_spotlight_slides') ? ppb_get_spotlight_slides() : array();
+$raw_spotlight_slides = function_exists('ppb_get_effective_spotlight_slides')
+    ? ppb_get_effective_spotlight_slides()
+    : (function_exists('ppb_get_spotlight_slides') ? ppb_get_spotlight_slides() : array());
 $spotlight_settings = function_exists('ppb_get_spotlight_settings') ? ppb_get_spotlight_settings() : array(
     'autoplay'           => '1',
     'speed'              => 8,
