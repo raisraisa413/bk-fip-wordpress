@@ -960,178 +960,306 @@ function bk_fip_render_settings_page() {
     $kajur_jabatan = get_option('bk_kajur_jabatan', 'Ketua Jurusan PPB FIP UNM');
     $kajur_quote = get_option('bk_kajur_quote', 'Pendidikan konseling di UNM dirancang untuk melahirkan sarjana yang berintegritas moral, peka terhadap keragaman sosio-kultural, serta mahir memanfaatkan teknologi psikoedukasi dan telekonseling untuk menjawab dinamika kesehatan mental era modern.');
 
-    $card = 'background:#fff; border:1px solid #E6E2DA; border-radius:12px; padding:20px 22px; margin-bottom:22px; box-shadow:0 1px 3px rgba(0,0,0,0.04);';
-    $h2   = 'font-size:17px; color:#0D3B22; border-bottom:2px solid #E8F0EA; padding-bottom:10px; margin:0 0 14px; display:flex; align-items:center; justify-content:space-between; gap:12px;';
-    $lbl  = 'display:block; font-weight:600; font-size:12px; color:#374151; margin:8px 0 4px;';
-    $mono = 'font-family:"IBM Plex Mono",monospace; font-size:11px; color:#92400E; letter-spacing:0.06em;';
+    $card = 'margin-bottom:18px;';
+    $h2   = '';
+    $lbl  = 'display:block; font-weight:600; font-size:12.5px; color:var(--shadcn-fg, #09090b); margin:0 0 5px;';
+    $mono = 'font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--shadcn-muted-fg, #71717a); letter-spacing:0.06em;';
 
     $reset_btn = function ($section, $label = 'Reset bagian ini') {
-        return '<button type="submit" name="bk_reset_settings" value="1" class="button button-link-delete" onclick="this.form.bk_reset_section.value=\'' . esc_attr($section) . '\';return confirm(\'Kembalikan bagian ini ke nilai bawaan?\');" style="font-size:12px;">' . esc_html($label) . '</button>';
+        return '<button type="submit" name="bk_reset_settings" value="1" class="ppb-sc-btn ppb-sc-btn-destructive ppb-sc-btn-sm" onclick="this.form.bk_reset_section.value=\'' . esc_attr($section) . '\';return confirm(\'Kembalikan bagian ini ke nilai bawaan?\');">' . esc_html($label) . '</button>';
     };
+
+    $home_tabs = array(
+        'strip'  => 'Strip & Portal',
+        'ledger' => 'Angka Reputasi',
+        'degree' => 'Jenjang S1–S3',
+        'kajur'  => 'Sambutan Kajur',
+        'video'  => 'Video Profil',
+        'portal' => 'Kartu Portal & Admisi',
+        'footer' => 'Footer',
+        'legacy' => 'Teks Cadangan',
+    );
+    $active_home_tab = 'strip';
+    if (!empty($_POST['bk_active_tab'])) {
+        $cand = sanitize_key(wp_unslash($_POST['bk_active_tab']));
+        if (isset($home_tabs[$cand])) {
+            $active_home_tab = $cand;
+        }
+    }
+
     wp_enqueue_media();
     ?>
-    <div class="wrap" style="max-width: 1040px;">
-        <h1 style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-            <span class="dashicons dashicons-admin-appearance" style="font-size:30px; width:30px; height:30px; color:#0D3B22;"></span>
-            Pengaturan Beranda &amp; Situs (Editorial Calm v3)
-        </h1>
-        <p style="color:#555; margin:0 0 18px;">
-            Ubah seluruh konten beranda — strip atas, angka reputasi, tab jenjang S1–S3, sambutan Kajur, video profil, 6 kartu portal, strip admisi, dan footer — tanpa menyentuh kode.
-            Slide <strong>Spotlight</strong> diatur di menu <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-spotlight-beranda')); ?>">Spotlight Beranda</a>, menu navigasi 4 pilar di <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mega-menu-manager')); ?>">Mega Menu</a>.
-        </p>
+    <style id="bk-home-settings-sc-css">
+        .bk-hs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .bk-hs-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        @media (max-width: 900px) { .bk-hs-grid-2, .bk-hs-grid-3 { grid-template-columns: 1fr; } }
+        .ppb-sc-tabs-list { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; background: var(--shadcn-muted, #f4f4f5); border: 1px solid var(--shadcn-border, #e4e4e7); padding: 4px; border-radius: var(--shadcn-radius, 0.5rem); margin-bottom: 16px; }
+        .ppb-sc-tab-trigger { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--shadcn-muted-fg, #71717a); background: transparent; border: none; cursor: pointer; }
+        .ppb-sc-tab-trigger.is-active { background: var(--shadcn-bg, #ffffff); color: var(--shadcn-fg, #09090b); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+        .ppb-sc-tab-panel { display: none; }
+        .ppb-sc-tab-panel.is-active { display: block; }
+    </style>
 
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;">
-            <?php foreach (array('#bk-s-strip' => '1. Strip & Portal', '#bk-s-ledger' => '2. Angka Reputasi', '#bk-s-degree' => '3. Jenjang S1–S3', '#bk-s-kajur' => '4. Sambutan Kajur', '#bk-s-video' => '5. Video Profil', '#bk-s-portal' => '6. Kartu Portal & Admisi', '#bk-s-footer' => '7. Footer', '#bk-s-legacy' => '8. Teks Intro') as $href => $t) : ?>
-                <a href="<?php echo esc_attr($href); ?>" class="button" style="border-radius:999px;"><?php echo esc_html($t); ?></a>
-            <?php endforeach; ?>
+    <div class="wrap ppb-sc-wrap" style="max-width: 1100px;">
+        <div class="ppb-sc-card" style="padding:20px 24px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+            <div>
+                <div style="margin-bottom:6px;">
+                    <span class="ppb-sc-badge ppb-sc-badge-secondary">Editorial Calm v3 &middot; Teks &amp; Seksi Beranda</span>
+                </div>
+                <h1 style="margin:0 0 4px;font-size:22px;font-weight:700;color:var(--shadcn-fg, #09090b);">
+                    Pengaturan Beranda &amp; Situs
+                </h1>
+                <p class="ppb-sc-card-desc" style="margin:0;">
+                    Atur konten beranda per tab tanpa menyentuh kode. Slide <strong>Spotlight</strong> diatur di <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-spotlight-beranda')); ?>">Spotlight Beranda</a> dan navigasi di <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mega-menu-manager')); ?>">Mega Menu</a>.
+                </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="<?php echo esc_url(home_url('/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm">Lihat Beranda &nearr;</a>
+                <button type="submit" form="bk-homepage-settings-form" name="bk_save_settings" value="1" class="ppb-sc-btn ppb-sc-btn-primary ppb-sc-btn-sm">Simpan Perubahan</button>
+            </div>
         </div>
 
-        <form method="post" action="">
+        <form method="post" action="" id="bk-homepage-settings-form">
             <?php wp_nonce_field('bk_settings_verify'); ?>
             <input type="hidden" name="bk_reset_section" value="all">
+            <input type="hidden" name="bk_active_tab" id="bk_active_tab" value="<?php echo esc_attr($active_home_tab); ?>">
+
+            <div class="ppb-sc-tabs-list" role="tablist" aria-label="Bagian Pengaturan Beranda">
+                <?php foreach ($home_tabs as $t_key => $t_label) : ?>
+                    <button type="button" role="tab" class="ppb-sc-tab-trigger <?php echo $active_home_tab === $t_key ? 'is-active' : ''; ?>" data-bk-tab="<?php echo esc_attr($t_key); ?>" aria-selected="<?php echo $active_home_tab === $t_key ? 'true' : 'false'; ?>">
+                        <?php echo esc_html($t_label); ?>
+                    </button>
+                <?php endforeach; ?>
+            </div>
 
             <!-- 1. STRIP ATAS & PORTAL -->
-            <div id="bk-s-strip" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>1. Strip Atas BK-Connect &amp; Tautan Portal</span></h2>
-                <div style="display:grid; grid-template-columns: 200px 1fr; gap:12px;">
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Badge Strip</label><input name="bk_top_strip_badge" type="text" value="<?php echo esc_attr($cfg['top_strip_badge']); ?>" style="width:100%;"></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Teks Strip (baris tipis paling atas header)</label><input name="bk_top_strip_text" type="text" value="<?php echo esc_attr($cfg['top_strip_text']); ?>" style="width:100%;"></div>
-                </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div><label style="<?php echo esc_attr($lbl); ?>">URL Masuk Portal BK-Connect</label><input name="bk_portal_auth_url" type="url" value="<?php echo esc_attr($cfg['portal_auth_url']); ?>" style="width:100%;"><p class="description">Dipakai tautan "Masuk" pada strip atas &amp; footer.</p></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">URL Portal SIPADU Daring</label><input name="bk_sipadu_url" type="url" value="<?php echo esc_attr($cfg['sipadu_url']); ?>" style="width:100%;"><p class="description">Tampil di mega menu <em>Layanan &amp; Warta → Portal, Advokasi &amp; Mutu</em> dan footer (bukan tombol header).</p></div>
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'strip' ? 'is-active' : ''; ?>" data-bk-panel="strip">
+                <div id="bk-s-strip" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Strip Atas BK-Connect &amp; Tautan Portal</h2>
+                            <p class="ppb-sc-card-desc">Baris informasi tipis paling atas di header dan URL masuk portal akademik.</p>
+                        </div>
+                    </div>
+                    <div class="ppb-sc-card-body" style="display:flex;flex-direction:column;gap:14px;">
+                        <div style="display:grid; grid-template-columns: 200px 1fr; gap:12px;">
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Badge Strip</label><input class="ppb-sc-input" name="bk_top_strip_badge" type="text" value="<?php echo esc_attr($cfg['top_strip_badge']); ?>"></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Teks Strip (baris paling atas header)</label><input class="ppb-sc-input" name="bk_top_strip_text" type="text" value="<?php echo esc_attr($cfg['top_strip_text']); ?>"></div>
+                        </div>
+                        <div class="bk-hs-grid-2">
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">URL Masuk Portal BK-Connect</label><input class="ppb-sc-input" name="bk_portal_auth_url" type="url" value="<?php echo esc_attr($cfg['portal_auth_url']); ?>"><p class="ppb-sc-hint">Dipakai tautan "Masuk" pada strip atas &amp; footer.</p></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">URL Portal SIPADU Daring</label><input class="ppb-sc-input" name="bk_sipadu_url" type="url" value="<?php echo esc_attr($cfg['sipadu_url']); ?>"><p class="ppb-sc-hint">Tampil di mega menu <em>Layanan &amp; Warta → Portal, Advokasi &amp; Mutu</em> dan footer.</p></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- 2. LEDGER -->
-            <div id="bk-s-ledger" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>2. Angka Reputasi (Ledger 4 Kolom di bawah Spotlight)</span></h2>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;">
-                    <?php foreach ($stats as $st) : ?>
-                        <div style="background:#FAF8F5; border:1px solid #E6E2DA; border-radius:10px; padding:12px 14px;">
-                            <div style="<?php echo esc_attr($mono); ?>"><?php echo esc_html($st['label']); ?></div>
-                            <input name="bk_stat_<?php echo esc_attr($st['key']); ?>_val" type="text" value="<?php echo esc_attr($st['val']); ?>" style="width:100%; font-weight:700; margin:6px 0;">
-                            <textarea name="bk_stat_<?php echo esc_attr($st['key']); ?>_desc" rows="2" style="width:100%;"><?php echo esc_textarea($st['desc']); ?></textarea>
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'ledger' ? 'is-active' : ''; ?>" data-bk-panel="ledger">
+                <div id="bk-s-ledger" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Angka Reputasi (Ledger 4 Kolom)</h2>
+                            <p class="ppb-sc-card-desc">Metrik ringkas di bawah panggung Hero Spotlight.</p>
                         </div>
-                    <?php endforeach; ?>
+                    </div>
+                    <div class="ppb-sc-card-body bk-hs-grid-2">
+                        <?php foreach ($stats as $st) : ?>
+                            <div style="background:var(--shadcn-surface, #fafafa); border:1px solid var(--shadcn-border, #e4e4e7); border-radius:calc(var(--shadcn-radius, 0.5rem) - 2px); padding:14px; display:flex; flex-direction:column; gap:8px;">
+                                <div style="<?php echo esc_attr($mono); ?>"><?php echo esc_html($st['label']); ?></div>
+                                <input class="ppb-sc-input" name="bk_stat_<?php echo esc_attr($st['key']); ?>_val" type="text" value="<?php echo esc_attr($st['val']); ?>" style="font-weight:700;">
+                                <textarea class="ppb-sc-textarea" name="bk_stat_<?php echo esc_attr($st['key']); ?>_desc" rows="2"><?php echo esc_textarea($st['desc']); ?></textarea>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
 
             <!-- 3. JENJANG -->
-            <div id="bk-s-degree" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>3. Tab Jenjang Studi (S1 Sarjana · S2 Magister · S3 Doktoral)</span><?php echo $reset_btn('degrees'); ?></h2>
-                <?php foreach ($cfg['degrees'] as $k => $dg) : ?>
-                    <details <?php echo $k === 's1' ? 'open' : ''; ?> style="border:1px solid #D4E3D8; border-radius:10px; padding:10px 14px; margin-bottom:10px; background:#F2F6F3;">
-                        <summary style="cursor:pointer; font-weight:700; color:#0D3B22;"><?php echo esc_html(strtoupper($k) . ' — ' . $dg['title']); ?></summary>
-                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px;">
-                            <div><label style="<?php echo esc_attr($lbl); ?>">Label Tab</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][tab_label]" value="<?php echo esc_attr($dg['tab_label']); ?>" style="width:100%;"></div>
-                            <div><label style="<?php echo esc_attr($lbl); ?>">Kicker (KKNI · Akreditasi)</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][kkni]" value="<?php echo esc_attr($dg['kkni']); ?>" style="width:100%;"></div>
-                            <div style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Judul Program</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][title]" value="<?php echo esc_attr($dg['title']); ?>" style="width:100%;"></div>
-                            <div style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Ringkasan</label><textarea name="bk_degree[<?php echo esc_attr($k); ?>][summary]" rows="3" style="width:100%;"><?php echo esc_textarea($dg['summary']); ?></textarea></div>
-                            <div><label style="<?php echo esc_attr($lbl); ?>">Gelar</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][gelar]" value="<?php echo esc_attr($dg['gelar']); ?>" style="width:100%;"></div>
-                            <div><label style="<?php echo esc_attr($lbl); ?>">Beban Studi</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][beban]" value="<?php echo esc_attr($dg['beban']); ?>" style="width:100%;"></div>
-                            <div><label style="<?php echo esc_attr($lbl); ?>">Kurikulum</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][kurikulum]" value="<?php echo esc_attr($dg['kurikulum']); ?>" style="width:100%;"></div>
-                            <div><label style="<?php echo esc_attr($lbl); ?>">SK Akreditasi</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][sk]" value="<?php echo esc_attr($dg['sk']); ?>" style="width:100%;"></div>
-                            <div style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Kompetensi Utama (1 per baris, maks. 3)</label><textarea name="bk_degree[<?php echo esc_attr($k); ?>][kompetensi]" rows="3" style="width:100%;"><?php echo esc_textarea($dg['kompetensi']); ?></textarea></div>
-                            <div style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Tautan Tombol "Lihat Kurikulum"</label><input type="text" name="bk_degree[<?php echo esc_attr($k); ?>][url]" value="<?php echo esc_attr($dg['url']); ?>" style="width:100%;"></div>
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'degree' ? 'is-active' : ''; ?>" data-bk-panel="degree">
+                <div id="bk-s-degree" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Tab Jenjang Studi (S1 Sarjana · S2 Magister · S3 Doktoral)</h2>
+                            <p class="ppb-sc-card-desc">Klik masing-masing jenjang di bawah untuk mengubah profil akademik dan tautan kurikulum.</p>
                         </div>
-                    </details>
-                <?php endforeach; ?>
+                        <?php echo $reset_btn('degrees'); ?>
+                    </div>
+                    <div class="ppb-sc-card-body" style="display:flex;flex-direction:column;gap:10px;">
+                        <?php foreach ($cfg['degrees'] as $k => $dg) : ?>
+                            <details class="ppb-sc-sub-accordion" <?php echo $k === 's1' ? 'open' : ''; ?>>
+                                <summary><?php echo esc_html(strtoupper($k) . ' — ' . $dg['title']); ?></summary>
+                                <div class="bk-hs-grid-2" style="padding:14px;background:var(--shadcn-bg, #ffffff);">
+                                    <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Label Tab</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][tab_label]" value="<?php echo esc_attr($dg['tab_label']); ?>"></div>
+                                    <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Kicker (KKNI · Akreditasi)</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][kkni]" value="<?php echo esc_attr($dg['kkni']); ?>"></div>
+                                    <div class="ppb-sc-field" style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Judul Program</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][title]" value="<?php echo esc_attr($dg['title']); ?>"></div>
+                                    <div class="ppb-sc-field" style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Ringkasan</label><textarea class="ppb-sc-textarea" name="bk_degree[<?php echo esc_attr($k); ?>][summary]" rows="3"><?php echo esc_textarea($dg['summary']); ?></textarea></div>
+                                    <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Gelar</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][gelar]" value="<?php echo esc_attr($dg['gelar']); ?>"></div>
+                                    <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Beban Studi</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][beban]" value="<?php echo esc_attr($dg['beban']); ?>"></div>
+                                    <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Kurikulum</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][kurikulum]" value="<?php echo esc_attr($dg['kurikulum']); ?>"></div>
+                                    <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">SK Akreditasi</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][sk]" value="<?php echo esc_attr($dg['sk']); ?>"></div>
+                                    <div class="ppb-sc-field" style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Kompetensi Utama (1 per baris, maks. 3)</label><textarea class="ppb-sc-textarea" name="bk_degree[<?php echo esc_attr($k); ?>][kompetensi]" rows="3"><?php echo esc_textarea($dg['kompetensi']); ?></textarea></div>
+                                    <div class="ppb-sc-field" style="grid-column:span 2;"><label style="<?php echo esc_attr($lbl); ?>">Tautan Tombol "Lihat Kurikulum"</label><input class="ppb-sc-input" type="text" name="bk_degree[<?php echo esc_attr($k); ?>][url]" value="<?php echo esc_attr($dg['url']); ?>"></div>
+                                </div>
+                            </details>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
             </div>
 
             <!-- 4. KAJUR -->
-            <div id="bk-s-kajur" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>4. Sambutan &amp; Kutipan Ketua Jurusan (Pull-Quote)</span></h2>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Nama Ketua Jurusan</label><input name="bk_kajur_nama" type="text" value="<?php echo esc_attr($kajur_nama); ?>" style="width:100%;"></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Jabatan</label><input name="bk_kajur_jabatan" type="text" value="<?php echo esc_attr($kajur_jabatan); ?>" style="width:100%;"></div>
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'kajur' ? 'is-active' : ''; ?>" data-bk-panel="kajur">
+                <div id="bk-s-kajur" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Sambutan &amp; Kutipan Ketua Jurusan (Pull-Quote)</h2>
+                            <p class="ppb-sc-card-desc">Ditampilkan sebagai kutipan editorial di bawah seksi jenjang studi.</p>
+                        </div>
+                    </div>
+                    <div class="ppb-sc-card-body" style="display:flex;flex-direction:column;gap:14px;">
+                        <div class="bk-hs-grid-2">
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Nama Ketua Jurusan</label><input class="ppb-sc-input" name="bk_kajur_nama" type="text" value="<?php echo esc_attr($kajur_nama); ?>"></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Jabatan</label><input class="ppb-sc-input" name="bk_kajur_jabatan" type="text" value="<?php echo esc_attr($kajur_jabatan); ?>"></div>
+                        </div>
+                        <div class="ppb-sc-field">
+                            <label style="<?php echo esc_attr($lbl); ?>">Teks Kutipan</label>
+                            <textarea class="ppb-sc-textarea" name="bk_kajur_quote" rows="4"><?php echo esc_textarea($kajur_quote); ?></textarea>
+                        </div>
+                    </div>
                 </div>
-                <label style="<?php echo esc_attr($lbl); ?>">Teks Kutipan</label>
-                <textarea name="bk_kajur_quote" rows="4" style="width:100%;"><?php echo esc_textarea($kajur_quote); ?></textarea>
             </div>
 
             <!-- 5. VIDEO -->
-            <div id="bk-s-video" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>5. Video Profil — 3 Bab (Band Hijau Tua &amp; Modal)</span><?php echo $reset_btn('video'); ?></h2>
-                <p class="description" style="margin-top:0;">URL video mendukung YouTube / Google Drive / Vimeo / file MP4. Thumbnail mendukung unggah Media Library maupun link Google Drive.</p>
-                <?php foreach ($cfg['video_chapters'] as $i => $vc) : $n = 'bk_video[' . $i . ']'; ?>
-                    <div style="display:grid; grid-template-columns: 120px 1fr; gap:14px; border-top:1px dashed #E6E2DA; padding-top:12px; margin-top:12px;">
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'video' ? 'is-active' : ''; ?>" data-bk-panel="video">
+                <div id="bk-s-video" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
                         <div>
-                            <div style="<?php echo esc_attr($mono); ?>">BAB <?php echo esc_html(sprintf('%02d', $i + 1)); ?></div>
-                            <img class="bk-media-prev" src="<?php echo esc_url(function_exists('bk_parse_spotlight_image_url') ? bk_parse_spotlight_image_url($vc['thumb'] ?? '') : bk_resolve_theme_asset_url($vc['thumb'] ?? '')); ?>" alt="" style="width:120px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px;background:#E8F0EA;">
+                            <h2 class="ppb-sc-card-title">Video Profil — 3 Bab (Band Hijau Tua &amp; Modal)</h2>
+                            <p class="ppb-sc-card-desc">URL video mendukung YouTube / Google Drive / Vimeo / file MP4. Thumbnail mendukung unggah Media Library maupun link Google Drive.</p>
                         </div>
-                        <div style="display:grid; grid-template-columns: 1fr 120px; gap:8px;">
-                            <input type="text" name="<?php echo esc_attr($n); ?>[title]" value="<?php echo esc_attr($vc['title'] ?? ''); ?>" placeholder="Judul bab" style="width:100%; font-weight:600;">
-                            <input type="text" name="<?php echo esc_attr($n); ?>[duration]" value="<?php echo esc_attr($vc['duration'] ?? ''); ?>" placeholder="03:45">
-                            <input type="text" name="<?php echo esc_attr($n); ?>[badge]" value="<?php echo esc_attr($vc['badge'] ?? ''); ?>" placeholder="Bagian 1 · ..." style="width:100%;">
-                            <input type="text" name="<?php echo esc_attr($n); ?>[date]" value="<?php echo esc_attr($vc['date'] ?? ''); ?>" placeholder="Keterangan">
-                            <textarea name="<?php echo esc_attr($n); ?>[desc]" rows="2" style="grid-column:span 2; width:100%;" placeholder="Deskripsi"><?php echo esc_textarea($vc['desc'] ?? ''); ?></textarea>
-                            <div style="grid-column:span 2; display:flex; gap:6px; flex-wrap:wrap;">
-                                <input type="text" class="bk-media-input" name="<?php echo esc_attr($n); ?>[thumb]" value="<?php echo esc_attr($vc['thumb'] ?? ''); ?>" placeholder="Thumbnail: Link Google Drive, URL Media Library, atau assets/img/..." style="flex:1;min-width:220px;">
-                                <button type="button" class="button bk-media-pick">📷 Unggah / Pilih Gambar</button>
-                            </div>
-                            <div style="grid-column:span 2; display:flex; gap:6px; flex-wrap:wrap;">
-                                <input type="text" class="bk-video-input" name="<?php echo esc_attr($n); ?>[video_url]" value="<?php echo esc_attr($vc['video_url'] ?? ''); ?>" placeholder="URL Video (YouTube / Google Drive / Vimeo / Upload MP4)" style="flex:1;min-width:220px;">
-                                <button type="button" class="button bk-video-media-pick">🎬 Unggah / Pilih Video</button>
-                            </div>
-                        </div>
+                        <?php echo $reset_btn('video'); ?>
                     </div>
-                <?php endforeach; ?>
+                    <div class="ppb-sc-card-body" style="display:flex;flex-direction:column;gap:14px;">
+                        <?php foreach ($cfg['video_chapters'] as $i => $vc) : $n = 'bk_video[' . $i . ']'; ?>
+                            <div class="bk-video-row" style="display:grid; grid-template-columns: 120px 1fr; gap:14px; padding:14px; background:var(--shadcn-surface, #fafafa); border:1px solid var(--shadcn-border, #e4e4e7); border-radius:calc(var(--shadcn-radius, 0.5rem) - 2px);">
+                                <div>
+                                    <div style="<?php echo esc_attr($mono); ?>">BAB <?php echo esc_html(sprintf('%02d', $i + 1)); ?></div>
+                                    <img class="bk-media-prev" src="<?php echo esc_url(function_exists('bk_parse_spotlight_image_url') ? bk_parse_spotlight_image_url($vc['thumb'] ?? '') : bk_resolve_theme_asset_url($vc['thumb'] ?? '')); ?>" alt="" style="width:120px;height:72px;object-fit:cover;border-radius:6px;margin-top:6px;background:#e4e4e7;border:1px solid var(--shadcn-border, #e4e4e7);">
+                                </div>
+                                <div style="display:grid; grid-template-columns: 1fr 120px; gap:8px;">
+                                    <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[title]" value="<?php echo esc_attr($vc['title'] ?? ''); ?>" placeholder="Judul bab" style="font-weight:600;">
+                                    <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[duration]" value="<?php echo esc_attr($vc['duration'] ?? ''); ?>" placeholder="03:45">
+                                    <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[badge]" value="<?php echo esc_attr($vc['badge'] ?? ''); ?>" placeholder="Bagian 1 · ...">
+                                    <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[date]" value="<?php echo esc_attr($vc['date'] ?? ''); ?>" placeholder="Keterangan">
+                                    <textarea class="ppb-sc-textarea" name="<?php echo esc_attr($n); ?>[desc]" rows="2" style="grid-column:span 2;" placeholder="Deskripsi"><?php echo esc_textarea($vc['desc'] ?? ''); ?></textarea>
+                                    <div style="grid-column:span 2; display:flex; gap:6px; flex-wrap:wrap;">
+                                        <input type="text" class="bk-media-input ppb-sc-input" name="<?php echo esc_attr($n); ?>[thumb]" value="<?php echo esc_attr($vc['thumb'] ?? ''); ?>" placeholder="Thumbnail: Link Google Drive, URL Media Library, atau assets/img/..." style="flex:1;min-width:220px;">
+                                        <button type="button" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm bk-media-pick">📷 Pilih Gambar</button>
+                                    </div>
+                                    <div style="grid-column:span 2; display:flex; gap:6px; flex-wrap:wrap;">
+                                        <input type="text" class="bk-video-input ppb-sc-input" name="<?php echo esc_attr($n); ?>[video_url]" value="<?php echo esc_attr($vc['video_url'] ?? ''); ?>" placeholder="URL Video (YouTube / Google Drive / Vimeo / Upload MP4)" style="flex:1;min-width:220px;">
+                                        <button type="button" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm bk-video-media-pick">🎬 Pilih Video</button>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
             </div>
 
             <!-- 6. PORTAL CARDS & ADMISI -->
-            <div id="bk-s-portal" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>6. Grid 6 Kartu Portal (3×2) &amp; Strip Admisi</span><?php echo $reset_btn('portal'); ?></h2>
-                <p class="description" style="margin-top:0;">Ikon memakai nama <a href="https://lucide.dev/icons/" target="_blank" rel="noopener">Lucide</a> (mis. <code>layers</code>, <code>file-text</code>, <code>flask-conical</code>, <code>library</code>, <code>users</code>, <code>award</code>).</p>
-                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
-                    <?php foreach ($cfg['portal_cards'] as $i => $pc) : $n = 'bk_portal[' . $i . ']'; ?>
-                        <div style="background:#0D3B22; border-radius:10px; padding:12px; border-bottom:4px solid #F5B82E;">
-                            <div style="display:flex; gap:6px; margin-bottom:6px;">
-                                <input type="text" name="<?php echo esc_attr($n); ?>[code]" value="<?php echo esc_attr($pc['code'] ?? ''); ?>" style="width:64px; font-family:monospace;">
-                                <input type="text" name="<?php echo esc_attr($n); ?>[icon]" value="<?php echo esc_attr($pc['icon'] ?? ''); ?>" placeholder="ikon" style="flex:1;">
-                            </div>
-                            <input type="text" name="<?php echo esc_attr($n); ?>[title]" value="<?php echo esc_attr($pc['title'] ?? ''); ?>" placeholder="Judul" style="width:100%; font-weight:700; margin-bottom:6px;">
-                            <textarea name="<?php echo esc_attr($n); ?>[desc]" rows="2" style="width:100%; margin-bottom:6px;"><?php echo esc_textarea($pc['desc'] ?? ''); ?></textarea>
-                            <input type="text" name="<?php echo esc_attr($n); ?>[url]" value="<?php echo esc_attr($pc['url'] ?? ''); ?>" placeholder="/halaman/ atau https://" style="width:100%;">
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'portal' ? 'is-active' : ''; ?>" data-bk-panel="portal">
+                <div id="bk-s-portal" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Grid 6 Kartu Portal (3×2) &amp; Strip Admisi</h2>
+                            <p class="ppb-sc-card-desc">Ikon memakai nama <a href="https://lucide.dev/icons/" target="_blank" rel="noopener">Lucide</a> (mis. <code>layers</code>, <code>file-text</code>, <code>flask-conical</code>, <code>library</code>, <code>users</code>, <code>award</code>).</p>
                         </div>
-                    <?php endforeach; ?>
-                </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:16px; padding-top:14px; border-top:1px dashed #E6E2DA;">
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Judul Strip Admisi</label><input name="bk_admisi_title" type="text" value="<?php echo esc_attr($cfg['admisi_title']); ?>" style="width:100%;"></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Teks Tombol</label><input name="bk_admisi_btn" type="text" value="<?php echo esc_attr($cfg['admisi_btn']); ?>" style="width:100%;"></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Deskripsi</label><textarea name="bk_admisi_desc" rows="2" style="width:100%;"><?php echo esc_textarea($cfg['admisi_desc']); ?></textarea></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">URL Tombol</label><input name="bk_admisi_url" type="url" value="<?php echo esc_attr($cfg['admisi_url']); ?>" style="width:100%;"></div>
+                        <?php echo $reset_btn('portal'); ?>
+                    </div>
+                    <div class="ppb-sc-card-body">
+                        <div class="bk-hs-grid-3">
+                            <?php foreach ($cfg['portal_cards'] as $i => $pc) : $n = 'bk_portal[' . $i . ']'; ?>
+                                <div style="background:var(--shadcn-surface, #fafafa); border:1px solid var(--shadcn-border, #e4e4e7); border-top:3px solid var(--shadcn-primary, #0D3B22); border-radius:calc(var(--shadcn-radius, 0.5rem) - 2px); padding:12px; display:flex; flex-direction:column; gap:6px;">
+                                    <div style="display:flex; gap:6px;">
+                                        <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[code]" value="<?php echo esc_attr($pc['code'] ?? ''); ?>" style="width:64px; font-family:'IBM Plex Mono',monospace;">
+                                        <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[icon]" value="<?php echo esc_attr($pc['icon'] ?? ''); ?>" placeholder="ikon" style="flex:1;">
+                                    </div>
+                                    <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[title]" value="<?php echo esc_attr($pc['title'] ?? ''); ?>" placeholder="Judul" style="font-weight:600;">
+                                    <textarea class="ppb-sc-textarea" name="<?php echo esc_attr($n); ?>[desc]" rows="2"><?php echo esc_textarea($pc['desc'] ?? ''); ?></textarea>
+                                    <input class="ppb-sc-input" type="text" name="<?php echo esc_attr($n); ?>[url]" value="<?php echo esc_attr($pc['url'] ?? ''); ?>" placeholder="/halaman/ atau https://">
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="bk-hs-grid-2" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--shadcn-border, #e4e4e7);">
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Judul Strip Admisi</label><input class="ppb-sc-input" name="bk_admisi_title" type="text" value="<?php echo esc_attr($cfg['admisi_title']); ?>"></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Teks Tombol</label><input class="ppb-sc-input" name="bk_admisi_btn" type="text" value="<?php echo esc_attr($cfg['admisi_btn']); ?>"></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Deskripsi</label><textarea class="ppb-sc-textarea" name="bk_admisi_desc" rows="2"><?php echo esc_textarea($cfg['admisi_desc']); ?></textarea></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">URL Tombol</label><input class="ppb-sc-input" name="bk_admisi_url" type="url" value="<?php echo esc_attr($cfg['admisi_url']); ?>"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- 7. FOOTER -->
-            <div id="bk-s-footer" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>7. Footer Situs</span><?php echo $reset_btn('footer'); ?></h2>
-                <label style="<?php echo esc_attr($lbl); ?>">Alamat Kampus</label>
-                <textarea name="bk_footer_address" rows="2" style="width:100%;"><?php echo esc_textarea($cfg['footer_address']); ?></textarea>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Baris Akreditasi</label><input name="bk_footer_akreditasi" type="text" value="<?php echo esc_attr($cfg['footer_akreditasi']); ?>" style="width:100%;"></div>
-                    <div><label style="<?php echo esc_attr($lbl); ?>">Teks Hak Cipta</label><input name="bk_footer_copyright" type="text" value="<?php echo esc_attr($cfg['footer_copyright']); ?>" style="width:100%;"></div>
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'footer' ? 'is-active' : ''; ?>" data-bk-panel="footer">
+                <div id="bk-s-footer" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Footer Situs</h2>
+                            <p class="ppb-sc-card-desc">Alamat kampus, status akreditasi, dan baris hak cipta.</p>
+                        </div>
+                        <?php echo $reset_btn('footer'); ?>
+                    </div>
+                    <div class="ppb-sc-card-body" style="display:flex;flex-direction:column;gap:14px;">
+                        <div class="ppb-sc-field">
+                            <label style="<?php echo esc_attr($lbl); ?>">Alamat Kampus</label>
+                            <textarea class="ppb-sc-textarea" name="bk_footer_address" rows="2"><?php echo esc_textarea($cfg['footer_address']); ?></textarea>
+                        </div>
+                        <div class="bk-hs-grid-2">
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Baris Akreditasi</label><input class="ppb-sc-input" name="bk_footer_akreditasi" type="text" value="<?php echo esc_attr($cfg['footer_akreditasi']); ?>"></div>
+                            <div class="ppb-sc-field"><label style="<?php echo esc_attr($lbl); ?>">Teks Hak Cipta</label><input class="ppb-sc-input" name="bk_footer_copyright" type="text" value="<?php echo esc_attr($cfg['footer_copyright']); ?>"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- 8. LEGACY HERO TEXT -->
-            <div id="bk-s-legacy" style="<?php echo esc_attr($card); ?>">
-                <h2 style="<?php echo esc_attr($h2); ?>"><span>8. Teks Intro Beranda (cadangan bila Spotlight kosong)</span></h2>
-                <label style="<?php echo esc_attr($lbl); ?>">Badge</label>
-                <input name="bk_hero_badge" type="text" value="<?php echo esc_attr($hero_badge); ?>" style="width:100%;">
-                <label style="<?php echo esc_attr($lbl); ?>">Judul (awal · kata sorot emas · penutup)</label>
-                <input name="bk_hero_h1_part1" type="text" value="<?php echo esc_attr($h1_p1); ?>" style="width:100%; margin-bottom:6px;">
-                <input name="bk_hero_h1_highlight" type="text" value="<?php echo esc_attr($h1_hl); ?>" style="width:100%; margin-bottom:6px; font-style:italic;">
-                <input name="bk_hero_h1_part2" type="text" value="<?php echo esc_attr($h1_p2); ?>" style="width:100%;">
-                <label style="<?php echo esc_attr($lbl); ?>">Paragraf</label>
-                <textarea name="bk_hero_desc" rows="3" style="width:100%;"><?php echo esc_textarea($hero_desc); ?></textarea>
+            <div class="ppb-sc-tab-panel <?php echo $active_home_tab === 'legacy' ? 'is-active' : ''; ?>" data-bk-panel="legacy">
+                <div id="bk-s-legacy" class="ppb-sc-card" style="<?php echo esc_attr($card); ?>">
+                    <div class="ppb-sc-card-header">
+                        <div>
+                            <h2 class="ppb-sc-card-title">Teks Intro Beranda (Cadangan bila Spotlight kosong)</h2>
+                            <p class="ppb-sc-card-desc">Teks cadangan untuk bagian hero jika seluruh slide spotlight dinonaktifkan.</p>
+                        </div>
+                    </div>
+                    <div class="ppb-sc-card-body" style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="ppb-sc-field">
+                            <label style="<?php echo esc_attr($lbl); ?>">Badge</label>
+                            <input class="ppb-sc-input" name="bk_hero_badge" type="text" value="<?php echo esc_attr($hero_badge); ?>">
+                        </div>
+                        <div class="ppb-sc-field">
+                            <label style="<?php echo esc_attr($lbl); ?>">Judul (awal &middot; kata sorot emas &middot; penutup)</label>
+                            <input class="ppb-sc-input" name="bk_hero_h1_part1" type="text" value="<?php echo esc_attr($h1_p1); ?>">
+                            <input class="ppb-sc-input" name="bk_hero_h1_highlight" type="text" value="<?php echo esc_attr($h1_hl); ?>" style="font-style:italic;">
+                            <input class="ppb-sc-input" name="bk_hero_h1_part2" type="text" value="<?php echo esc_attr($h1_p2); ?>">
+                        </div>
+                        <div class="ppb-sc-field">
+                            <label style="<?php echo esc_attr($lbl); ?>">Paragraf</label>
+                            <textarea class="ppb-sc-textarea" name="bk_hero_desc" rows="3"><?php echo esc_textarea($hero_desc); ?></textarea>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div style="position:sticky; bottom:0; background:rgba(250,248,245,0.96); border-top:1px solid #E6E2DA; padding:12px 0; display:flex; gap:12px; align-items:center; z-index:5;">
-                <input type="submit" name="bk_save_settings" class="button button-primary" value="Simpan Semua Perubahan" style="background:#0D3B22; border-color:#0D3B22; padding:6px 24px; font-weight:700; border-radius:8px;">
-                <button type="submit" name="bk_reset_settings" value="1" class="button" onclick="this.form.bk_reset_section.value='all';return confirm('Kembalikan Jenjang, Video, Kartu Portal, Admisi & Footer ke nilai bawaan?');">Reset Semua ke Default</button>
-                <a href="<?php echo esc_url(home_url('/')); ?>" target="_blank" class="button">Lihat Beranda ↗</a>
+            <div class="ppb-sc-sticky-bar">
+                <div style="font-size:13px;color:var(--shadcn-muted-fg, #71717a);">
+                    Semua tab disimpan sekaligus saat menekan Simpan Perubahan.
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button type="submit" name="bk_reset_settings" value="1" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm" onclick="this.form.bk_reset_section.value='all';return confirm('Kembalikan Jenjang, Video, Kartu Portal, Admisi & Footer ke nilai bawaan?');">Reset Semua ke Default</button>
+                    <input type="submit" name="bk_save_settings" class="ppb-sc-btn ppb-sc-btn-primary" value="Simpan Semua Perubahan">
+                </div>
             </div>
         </form>
     </div>
@@ -1145,6 +1273,34 @@ function bk_fip_render_settings_page() {
             if (gm) return 'https://drive.google.com/thumbnail?id=' + gm[1] + '&sz=w1200';
             return v.indexOf('assets/') === 0 ? base + v : v;
         }
+        function switchBkTab(tabKey) {
+            if (!tabKey) return;
+            document.querySelectorAll('.ppb-sc-tab-trigger[data-bk-tab]').forEach(function(btn) {
+                var active = (btn.getAttribute('data-bk-tab') === tabKey);
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            document.querySelectorAll('.ppb-sc-tab-panel[data-bk-panel]').forEach(function(panel) {
+                panel.classList.toggle('is-active', panel.getAttribute('data-bk-panel') === tabKey);
+            });
+            var inp = document.getElementById('bk_active_tab');
+            if (inp) inp.value = tabKey;
+            try { window.sessionStorage.setItem('bk_home_settings_tab', tabKey); } catch (e) {}
+        }
+        document.querySelectorAll('.ppb-sc-tab-trigger[data-bk-tab]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                switchBkTab(btn.getAttribute('data-bk-tab'));
+            });
+        });
+        <?php if (empty($_POST['bk_active_tab'])) : ?>
+        try {
+            var saved = window.sessionStorage.getItem('bk_home_settings_tab');
+            if (saved && document.querySelector('.ppb-sc-tab-trigger[data-bk-tab="' + saved + '"]')) {
+                switchBkTab(saved);
+            }
+        } catch (e) {}
+        <?php endif; ?>
+
         document.querySelectorAll('.bk-media-pick').forEach(function(btn){
             btn.addEventListener('click', function(e){
                 e.preventDefault();
@@ -1152,7 +1308,7 @@ function bk_fip_render_settings_page() {
                     alert('Media Library WordPress belum termuat. Muat ulang halaman atau tempel link Google Drive secara langsung.');
                     return;
                 }
-                var wrap = btn.closest('div[style*="grid-template-columns: 120px"]');
+                var wrap = btn.closest('.bk-video-row');
                 var input = btn.parentNode.querySelector('.bk-media-input');
                 var frame = wp.media({ title: 'Unggah atau Pilih Gambar', button: { text: 'Gunakan Gambar Ini' }, library: { type: 'image' }, multiple: false });
                 frame.on('select', function(){
@@ -1183,7 +1339,7 @@ function bk_fip_render_settings_page() {
         document.querySelectorAll('.bk-media-input').forEach(function(inp){
             ['change', 'input'].forEach(function(ev){
                 inp.addEventListener(ev, function(){
-                    var wrap = inp.closest('div[style*="grid-template-columns: 120px"]');
+                    var wrap = inp.closest('.bk-video-row');
                     var prev = wrap ? wrap.querySelector('.bk-media-prev') : null;
                     if (prev) prev.src = resolvePrev(inp.value);
                 });
