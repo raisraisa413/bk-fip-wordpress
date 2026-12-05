@@ -57,6 +57,7 @@ $find_dosen_card = function ($query_name) use ($dosen_directory) {
         return strlen($t) >= 3 && !in_array($t, ['spd', 'mpd', 'spsi', 'mpsi', 'kons', 'prof', 'psikolog'], true);
     }));
     $matched = null;
+    $best_score = 0;
     foreach ($dosen_directory as $d) {
         $nama = strtolower((string) ($d['nama'] ?? ''));
         if ($nama === '') continue;
@@ -66,13 +67,23 @@ $find_dosen_card = function ($query_name) use ($dosen_directory) {
         }
         if (!empty($tokens)) {
             $hits = 0;
+            $distinct_hit = false;
             foreach ($tokens as $tk) {
                 $tk_clean = preg_replace('/[^a-z]/', '', $tk);
-                if ($tk_clean !== '' && strpos($nama, $tk_clean) !== false) $hits++;
+                if ($tk_clean !== '' && strpos($nama, $tk_clean) !== false) {
+                    $hits++;
+                    if (strlen($tk_clean) >= 7) {
+                        $distinct_hit = true;
+                    }
+                }
             }
-            if ($hits >= 1 && (count($tokens) === 1 || $hits >= 2 || strpos($nama, preg_replace('/[^a-z]/', '', $tokens[0])) !== false)) {
-                $matched = $d;
-                break;
+            $first_hit = strpos($nama, preg_replace('/[^a-z]/', '', $tokens[0])) !== false;
+            if ($hits >= 1 && (count($tokens) === 1 || $hits >= 2 || $distinct_hit || $first_hit)) {
+                $score = ($hits * 10) + ($first_hit ? 1 : 0);
+                if ($score > $best_score) {
+                    $best_score = $score;
+                    $matched = $d;
+                }
             }
         }
     }
