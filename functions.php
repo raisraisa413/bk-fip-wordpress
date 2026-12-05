@@ -626,94 +626,82 @@ function bk_fip_render_dosen_metabox($post) {
     $sinta_url   = get_post_meta($post->ID, '_dosen_sinta_url', true);
 
     ?>
+    <style id="bk-dosen-mb-sc-css">
+        .bk-dosen-mb-wrap { display:flex; flex-direction:column; gap:14px; padding:6px 0; }
+        .bk-dosen-mb-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        @media (max-width: 782px) { .bk-dosen-mb-grid { grid-template-columns:1fr; } .bk-dosen-mb-full { grid-column:span 1 !important; } }
+        .bk-dosen-mb-full { grid-column:span 2; }
+        .bk-dosen-mb-field { display:flex; flex-direction:column; gap:5px; }
+        .bk-dosen-mb-field label { font-weight:600; font-size:12.5px; color:var(--shadcn-foreground, #09090b); }
+        .bk-dosen-mb-field input, .bk-dosen-mb-field select { width:100%; border:1px solid var(--shadcn-input, #e4e4e7); border-radius:var(--shadcn-radius-sm, 6px); padding:7px 10px; font-size:13px; background:var(--shadcn-card, #ffffff); box-sizing:border-box; }
+        .bk-dosen-mb-field small { color:var(--shadcn-muted-foreground, #71717a); font-size:11.5px; }
+        .bk-dosen-mb-photo-card { display:grid; grid-template-columns:96px 1fr; gap:16px; align-items:center; padding:14px; background:var(--shadcn-muted, #f4f4f5); border:1px solid var(--shadcn-border, #e4e4e7); border-radius:var(--shadcn-radius-md, 8px); }
+    </style>
 
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px 0;">
-
-        <div>
-
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">NIP / NIDN:</label>
-
-            <input type="text" name="dosen_nip" value="<?php echo esc_attr($nip); ?>" style="width:100%;" placeholder="Contoh: 196805121993032001">
-
-        </div>
-
-        <div>
-
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">Tingkatan / Tier Dosen:</label>
-
-            <select name="dosen_tier" style="width:100%;">
-
-                <option value="prof" <?php selected($tier, 'prof'); ?>>Guru Besar / Prof (Badge Emas)</option>
-
-                <option value="doktor" <?php selected($tier, 'doktor'); ?>>Doktor (Dr.) (Badge Hijau)</option>
-
-                <option value="dosen" <?php selected($tier, 'dosen'); ?>>Dosen PPB (Badge Standar)</option>
-
-            </select>
-
-        </div>
-
-        <div>
-
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">Jabatan Fungsional / Peran:</label>
-
-            <input type="text" name="dosen_jabatan" value="<?php echo esc_attr($jabatan); ?>" style="width:100%;" placeholder="Contoh: Guru Besar Konseling Perkembangan">
-
-        </div>
-
-        <div>
-
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">Jumlah Karya Publikasi Ilmiah:</label>
-
-            <input type="number" name="dosen_publikasi" value="<?php echo esc_attr($publikasi); ?>" style="width:100%;" placeholder="Contoh: 18">
-
-        </div>
-
-        <div style="grid-column: span 2;">
-
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">Bidang Kepakaran (Pisahkan dengan koma):</label>
-
-            <input type="text" name="dosen_kepakaran" value="<?php echo esc_attr($kepakaran); ?>" style="width:100%;" placeholder="Contoh: Konseling Sebaya, Psikometri BK, Manajemen Layanan">
-
-            <small style="color:#666;">Kata kunci ini akan tampil sebagai tag/chip di bawah kartu dosen pada beranda.</small>
-
-        </div>
-
-        <div style="grid-column: span 2;">
-
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">Tautan Profil SINTA / Google Scholar:</label>
-
-            <input type="url" name="dosen_sinta_url" value="<?php echo esc_attr($sinta_url); ?>" style="width:100%;" placeholder="https://sinta.kemdiktisaintek.go.id/authors/profile/...">
-
-        </div>
-
-    </div>
-
-    <?php
-    $foto_link   = get_post_meta($post->ID, '_dosen_foto_link', true);
-    $foto_posisi = get_post_meta($post->ID, '_dosen_foto_posisi', true) ?: '50% 15%';
-    $foto_prev   = function_exists('bk_resolve_theme_asset_url') ? bk_resolve_theme_asset_url($foto_link) : $foto_link;
-    wp_enqueue_media();
-    ?>
-    <div style="display:grid; grid-template-columns: 96px 1fr; gap: 16px; align-items:center; margin-top: 12px; padding: 14px; background:#FAF8F5; border:1px solid #E6E2DA; border-radius:10px;">
-        <div id="bk-dosen-foto-box" title="Klik area wajah pada foto untuk mengatur titik fokus" style="position:relative;width:96px;height:120px;border-radius:10px;overflow:hidden;background:#0D3B22;border:2px solid #F5B82E;cursor:crosshair;">
-            <img id="bk-dosen-foto-preview" src="<?php echo esc_url($foto_prev); ?>" alt="" style="width:100%;height:100%;object-fit:cover;object-position:<?php echo esc_attr($foto_posisi); ?>;<?php echo $foto_prev ? '' : 'display:none;'; ?>">
-            <span id="bk-dosen-focal-pin" style="position:absolute;width:12px;height:12px;border-radius:99px;background:#F5B82E;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.6);transform:translate(-50%,-50%);pointer-events:none;left:50%;top:15%;<?php echo $foto_prev ? '' : 'display:none;'; ?>"></span>
-        </div>
-        <div>
-            <label style="display:block; font-weight:600; margin-bottom: 5px;">Foto Potret Dosen (URL / Media Library / assets/img/...):</label>
-            <div style="display:flex; gap:8px; margin-bottom:6px;">
-                <input type="text" id="bk-dosen-foto-link" name="dosen_foto_link" value="<?php echo esc_attr($foto_link); ?>" style="flex:1;" placeholder="https://... atau assets/img/dosen-nama.jpg">
-                <button type="button" class="button" id="bk-dosen-foto-pick">Pilih dari Media</button>
-                <button type="button" class="button-link-delete" id="bk-dosen-foto-clear">Hapus</button>
+    <div class="bk-dosen-mb-wrap">
+        <div class="bk-dosen-mb-grid">
+            <div class="bk-dosen-mb-field">
+                <label>NIP / NIDN:</label>
+                <input type="text" name="dosen_nip" value="<?php echo esc_attr($nip); ?>" placeholder="Contoh: 196805121993032001">
             </div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-                <label style="font-size:12px;font-weight:600;color:#0D3B22;">Titik Fokus Wajah:</label>
-                <input type="text" id="bk-dosen-foto-posisi" name="dosen_foto_posisi" value="<?php echo esc_attr($foto_posisi); ?>" style="width:90px;font-size:12px;" readonly>
-                <button type="button" class="button button-small" id="bk-dosen-foto-reset-pos">↺ Reset Atas (50% 15%)</button>
-                <span style="font-size:11px;color:#666;">Klik langsung bagian wajah pada foto preview di kiri.</span>
+
+            <div class="bk-dosen-mb-field">
+                <label>Tingkatan / Tier Dosen:</label>
+                <select name="dosen_tier">
+                    <option value="prof" <?php selected($tier, 'prof'); ?>>Guru Besar / Prof (Badge Emas)</option>
+                    <option value="doktor" <?php selected($tier, 'doktor'); ?>>Doktor (Dr.) (Badge Hijau)</option>
+                    <option value="dosen" <?php selected($tier, 'dosen'); ?>>Dosen PPB (Badge Standar)</option>
+                </select>
             </div>
-            <small style="color:#666;">Potret rasio 4:5 dengan default fokus bagian atas (50% 15%). Jika wajah kurang pas, klik titik wajah pada preview di sebelah kiri.</small>
+
+            <div class="bk-dosen-mb-field">
+                <label>Jabatan Fungsional / Peran:</label>
+                <input type="text" name="dosen_jabatan" value="<?php echo esc_attr($jabatan); ?>" placeholder="Contoh: Guru Besar Konseling Perkembangan">
+            </div>
+
+            <div class="bk-dosen-mb-field">
+                <label>Jumlah Karya Publikasi Ilmiah:</label>
+                <input type="number" name="dosen_publikasi" value="<?php echo esc_attr($publikasi); ?>" placeholder="Contoh: 18">
+            </div>
+
+            <div class="bk-dosen-mb-field bk-dosen-mb-full">
+                <label>Bidang Kepakaran (Pisahkan dengan koma):</label>
+                <input type="text" name="dosen_kepakaran" value="<?php echo esc_attr($kepakaran); ?>" placeholder="Contoh: Konseling Sebaya, Psikometri BK, Manajemen Layanan">
+                <small>Kata kunci ini akan tampil sebagai tag/chip di bawah kartu dosen pada beranda.</small>
+            </div>
+
+            <div class="bk-dosen-mb-field bk-dosen-mb-full">
+                <label>Tautan Profil SINTA / Google Scholar:</label>
+                <input type="url" name="dosen_sinta_url" value="<?php echo esc_attr($sinta_url); ?>" placeholder="https://sinta.kemdiktisaintek.go.id/authors/profile/...">
+            </div>
+        </div>
+
+        <?php
+        $foto_link   = get_post_meta($post->ID, '_dosen_foto_link', true);
+        $foto_posisi = get_post_meta($post->ID, '_dosen_foto_posisi', true) ?: '50% 15%';
+        $foto_prev   = function_exists('bk_resolve_theme_asset_url') ? bk_resolve_theme_asset_url($foto_link) : $foto_link;
+        wp_enqueue_media();
+        ?>
+        <div class="bk-dosen-mb-photo-card">
+            <div id="bk-dosen-foto-box" title="Klik area wajah pada foto untuk mengatur titik fokus" style="position:relative;width:96px;height:120px;border-radius:8px;overflow:hidden;background:#0D3B22;border:2px solid #F5B82E;cursor:crosshair;">
+                <img id="bk-dosen-foto-preview" src="<?php echo esc_url($foto_prev); ?>" alt="" style="width:100%;height:100%;object-fit:cover;object-position:<?php echo esc_attr($foto_posisi); ?>;<?php echo $foto_prev ? '' : 'display:none;'; ?>">
+                <span id="bk-dosen-focal-pin" style="position:absolute;width:12px;height:12px;border-radius:99px;background:#F5B82E;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.6);transform:translate(-50%,-50%);pointer-events:none;left:50%;top:15%;<?php echo $foto_prev ? '' : 'display:none;'; ?>"></span>
+            </div>
+            <div class="bk-dosen-mb-field">
+                <label>Foto Potret Dosen (URL / Media Library / assets/img/...):</label>
+                <div style="display:flex; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                    <input type="text" id="bk-dosen-foto-link" name="dosen_foto_link" value="<?php echo esc_attr($foto_link); ?>" style="flex:1;min-width:200px;" placeholder="https://... atau assets/img/dosen-nama.jpg">
+                    <button type="button" class="button" id="bk-dosen-foto-pick">Pilih dari Media</button>
+                    <button type="button" class="button-link-delete" id="bk-dosen-foto-clear">Hapus</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                    <label style="font-size:12px;color:var(--shadcn-primary, #0D3B22);margin:0;">Titik Fokus Wajah:</label>
+                    <input type="text" id="bk-dosen-foto-posisi" name="dosen_foto_posisi" value="<?php echo esc_attr($foto_posisi); ?>" style="width:92px;font-size:12px;" readonly>
+                    <button type="button" class="button button-small" id="bk-dosen-foto-reset-pos">↺ Reset Atas (50% 15%)</button>
+                    <small>Klik langsung bagian wajah pada foto preview di kiri.</small>
+                </div>
+                <small>Potret rasio 4:5 dengan default fokus bagian atas (50% 15%). Jika wajah kurang pas, klik titik wajah pada preview di sebelah kiri.</small>
+            </div>
         </div>
     </div>
     <script>
@@ -4187,104 +4175,150 @@ function bk_fip_render_sync_dosen_page() {
         }
     }
     ?>
-    <div class="wrap" style="max-width:1240px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;margin-top:16px;margin-bottom:8px;">
-            <div>
-                <h1 style="font-size:25px;font-weight:800;color:#0D3B22;margin:0 0 6px 0;letter-spacing:-0.02em;">
-                    Direktori Dosen &amp; Pengaturan Profil Akademik
-                </h1>
-                <p style="font-size:13.5px;color:#4B5563;margin:0;">
+    <style id="bk-dosen-sc-fallback-css">
+        .bk-dosen-sc-wrap { --shadcn-primary:#0D3B22; --shadcn-card:#ffffff; --shadcn-foreground:#09090b; --shadcn-muted:#f4f4f5; --shadcn-muted-foreground:#71717a; --shadcn-border:#e4e4e7; --shadcn-input:#e4e4e7; --shadcn-radius:10px; --shadcn-radius-sm:6px; --shadcn-success:#15803d; --shadcn-warning:#d97706; max-width:1280px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--shadcn-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-page-header { background:linear-gradient(135deg,#0D3B22 0%,#185333 100%); color:#fff; border-radius:14px; padding:24px 28px; margin-bottom:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+        .bk-dosen-sc-wrap .ppb-sc-page-kicker { display:inline-block; background:rgba(245,184,46,0.18); color:#F5B82E; border:1px solid rgba(245,184,46,0.4); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+        .bk-dosen-sc-wrap .ppb-sc-page-title { margin:0 0 6px; color:#fff; font-size:23px; font-weight:800; line-height:1.25; }
+        .bk-dosen-sc-wrap .ppb-sc-page-desc { margin:0; color:rgba(255,255,255,0.86); font-size:13.5px; line-height:1.55; max-width:740px; }
+        .bk-dosen-sc-wrap .ppb-sc-page-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:20px; }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); padding:16px 18px; }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-card.is-primary { border-color:rgba(13,59,34,0.3); background:linear-gradient(180deg,#ffffff 0%,#f7fbf8 100%); }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-label { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-value { font-size:28px; font-weight:800; color:var(--shadcn-primary); line-height:1.2; margin:4px 0; }
+        .bk-dosen-sc-wrap .ppb-sc-kpi-sub { font-size:12px; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-card { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04); margin-bottom:20px; }
+        .bk-dosen-sc-wrap .ppb-sc-card-header { padding:18px 22px; border-bottom:1px solid var(--shadcn-border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+        .bk-dosen-sc-wrap .ppb-sc-card-title { margin:0 0 4px; font-size:16px; font-weight:700; color:var(--shadcn-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-card-desc { margin:0; font-size:13px; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-card-body { padding:18px 22px; }
+        .bk-dosen-sc-wrap .ppb-sc-subcard { background:#fafafa; border:1px solid var(--shadcn-border); border-radius:8px; padding:14px 16px; }
+        .bk-dosen-sc-wrap .ppb-sc-toolbar { background:#fff; border:1px solid var(--shadcn-border); border-radius:8px; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+        .bk-dosen-sc-wrap .ppb-sc-sticky-bar { position:sticky; bottom:12px; z-index:20; background:rgba(255,255,255,0.96); backdrop-filter:blur(6px); border:1px solid var(--shadcn-border); border-top:1px solid var(--shadcn-border); padding:14px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+        .bk-dosen-sc-wrap .ppb-sc-tabs-list { display:inline-flex; flex-wrap:wrap; gap:4px; background:var(--shadcn-muted); border:1px solid var(--shadcn-border); padding:4px; border-radius:10px; margin-bottom:14px; }
+        .bk-dosen-sc-wrap .ppb-sc-tab-trigger { appearance:none; border:none; background:transparent; color:var(--shadcn-muted-foreground); font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:6px; cursor:pointer; }
+        .bk-dosen-sc-wrap .ppb-sc-tab-trigger.is-active { background:#fff; color:var(--shadcn-foreground); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+        .bk-dosen-sc-wrap .ppb-sc-tab-panel { display:none; }
+        .bk-dosen-sc-wrap .ppb-sc-tab-panel.is-active { display:block; }
+        .bk-dosen-sc-wrap .ppb-sc-stack { display:flex; flex-direction:column; gap:12px; }
+        .bk-dosen-sc-wrap .ppb-sc-grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .bk-dosen-sc-wrap .ppb-sc-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+        @media (max-width:782px) { .bk-dosen-sc-wrap .ppb-sc-grid-2, .bk-dosen-sc-wrap .ppb-sc-grid-3 { grid-template-columns:1fr; } }
+        .bk-dosen-sc-wrap .ppb-sc-field { display:flex; flex-direction:column; gap:5px; }
+        .bk-dosen-sc-wrap .ppb-sc-field-label { font-size:12px; font-weight:600; color:var(--shadcn-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-field-desc { margin:0; font-size:11.5px; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-input, .bk-dosen-sc-wrap .ppb-sc-textarea { width:100%; border:1px solid var(--shadcn-input); border-radius:var(--shadcn-radius-sm); padding:7px 10px; font-size:13px; background:#fff; box-sizing:border-box; }
+        .bk-dosen-sc-wrap .ppb-sc-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:var(--shadcn-radius-sm); font-size:13px; font-weight:600; padding:8px 14px; cursor:pointer; text-decoration:none; border:1px solid transparent; line-height:1.2; }
+        .bk-dosen-sc-wrap .ppb-sc-btn-sm { padding:5px 10px; font-size:12px; }
+        .bk-dosen-sc-wrap .ppb-sc-btn-primary { background:#0D3B22; color:#fff; border-color:#0D3B22; }
+        .bk-dosen-sc-wrap .ppb-sc-btn-gold { background:#F5B82E; color:#0D3B22; border-color:#e5a925; font-weight:700; }
+        .bk-dosen-sc-wrap .ppb-sc-btn-outline { background:#fff; color:var(--shadcn-foreground); border-color:var(--shadcn-border); }
+        .bk-dosen-sc-wrap .ppb-sc-btn-ghost { background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.3); }
+        .bk-dosen-sc-wrap .ppb-sc-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:var(--shadcn-muted); color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-badge-success { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; }
+        .bk-dosen-sc-wrap .ppb-sc-badge-warning { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#fef3c7; color:#92400e; }
+        .bk-dosen-sc-wrap .ppb-sc-badge-info { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#e0e7ff; color:#3730a3; }
+        .bk-dosen-sc-wrap .ppb-sc-mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+        .bk-dosen-sc-wrap .ppb-sc-muted { font-size:12px; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-dialog-backdrop { background:rgba(9,9,11,0.58); backdrop-filter:blur(4px); }
+        .bk-dosen-sc-wrap .ppb-sc-dialog { background:#fff; border:1px solid var(--shadcn-border); border-radius:14px; box-shadow:0 24px 50px rgba(0,0,0,0.28); overflow:hidden; }
+        .bk-dosen-sc-wrap .ppb-sc-dialog-header { padding:16px 22px; background:#fafafa; border-bottom:1px solid var(--shadcn-border); display:flex; align-items:center; justify-content:space-between; }
+        .bk-dosen-sc-wrap .ppb-sc-dialog-title { margin:0 0 2px; font-size:17px; font-weight:700; color:var(--shadcn-primary); }
+        .bk-dosen-sc-wrap .ppb-sc-dialog-desc { margin:0; font-size:12.5px; color:var(--shadcn-muted-foreground); }
+        .bk-dosen-sc-wrap .ppb-sc-dialog-body { padding:18px 22px; }
+        .bk-dosen-sc-wrap .ppb-sc-dialog-footer { padding:14px 22px; background:#fafafa; border-top:1px solid var(--shadcn-border); display:flex; justify-content:flex-end; gap:10px; }
+    </style>
+
+    <div class="wrap ppb-sc-wrap bk-dosen-sc-wrap">
+        <div class="ppb-sc-page-header">
+            <div style="max-width:740px;">
+                <span class="ppb-sc-page-kicker">Manajemen SDM &amp; Repositori SINTA</span>
+                <h1 class="ppb-sc-page-title">Direktori Dosen &amp; Pengaturan Profil Akademik</h1>
+                <p class="ppb-sc-page-desc">
                     Edit data profil dosen (NIP, Nama Panggilan, Kepakaran, Foto Transparan), atur urutan tampilan publik, dan sinkronkan rekam jejak langsung dari SINTA Kemdiktisaintek.
                 </p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="ppb-sc-page-actions">
                 <?php if (function_exists('ppb_render_excel_import_admin_page')) : ?>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-excel-import&dataset=dosen')); ?>" class="button" style="background:#F5B82E;color:#0D3B22;border:none;font-weight:800;padding:8px 16px;border-radius:8px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
-                        <span>📥 Import / Export Excel &amp; JSON</span>
-                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-excel-import&dataset=dosen')); ?>" class="ppb-sc-btn ppb-sc-btn-gold">📥 Import / Export Excel &amp; JSON</a>
                 <?php endif; ?>
-                <a href="<?php echo esc_url(home_url('/profil/dosen/')); ?>" target="_blank" class="button" style="background:#0D3B22;color:#ffffff;border:none;font-weight:700;padding:8px 18px;border-radius:8px;font-size:13px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(13,59,34,0.15);">
-                    <span>Buka Halaman Publik ↗</span>
-                </a>
+                <a href="<?php echo esc_url(home_url('/profil/dosen/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-ghost">Buka Halaman Publik ↗</a>
             </div>
         </div>
 
-        <div style="margin-top:18px;">
-            <?php echo $notice; ?>
-        </div>
+        <?php echo $notice; ?>
 
         <!-- Stat Counter Cards -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:16px;margin:20px 0 24px 0;">
-            <div style="background:#ffffff;border:1px solid #D4E3D8;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;">Total Dosen</div>
-                <div style="font-size:32px;font-weight:800;color:#0D3B22;line-height:1.2;margin:4px 0;"><?php echo count($all_dosen); ?></div>
-                <div style="font-size:12px;color:#185333;">Dosen &amp; Tenaga Pengajar Aktif</div>
+        <div class="ppb-sc-kpi-grid">
+            <div class="ppb-sc-kpi-card is-primary">
+                <div class="ppb-sc-kpi-label">Total Dosen</div>
+                <div class="ppb-sc-kpi-value"><?php echo count($all_dosen); ?></div>
+                <div class="ppb-sc-kpi-sub">Dosen &amp; Tenaga Pengajar Aktif</div>
             </div>
-
-            <div style="background:#ffffff;border:1px solid #D4E3D8;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;">Publikasi Ilmiah</div>
-                <div style="font-size:32px;font-weight:800;color:#F5B82E;line-height:1.2;margin:4px 0;"><?php echo $tot_pub; ?></div>
-                <div style="font-size:12px;color:#6B7280;">Scopus, SINTA, Garuda, Scholar</div>
+            <div class="ppb-sc-kpi-card">
+                <div class="ppb-sc-kpi-label">Publikasi Ilmiah</div>
+                <div class="ppb-sc-kpi-value" style="color:var(--shadcn-warning);"><?php echo $tot_pub; ?></div>
+                <div class="ppb-sc-kpi-sub">Scopus, SINTA, Garuda, Scholar</div>
             </div>
-
-            <div style="background:#ffffff;border:1px solid #D4E3D8;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;">Penelitian &amp; Hibah</div>
-                <div style="font-size:32px;font-weight:800;color:#0D3B22;line-height:1.2;margin:4px 0;"><?php echo $tot_pen; ?></div>
-                <div style="font-size:12px;color:#6B7280;">Hibah Dikti &amp; Institusi</div>
+            <div class="ppb-sc-kpi-card">
+                <div class="ppb-sc-kpi-label">Penelitian &amp; Hibah</div>
+                <div class="ppb-sc-kpi-value"><?php echo $tot_pen; ?></div>
+                <div class="ppb-sc-kpi-sub">Hibah Dikti &amp; Institusi</div>
             </div>
-
-            <div style="background:#ffffff;border:1px solid #D4E3D8;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;">Buku &amp; PkM</div>
-                <div style="font-size:32px;font-weight:800;color:#0D3B22;line-height:1.2;margin:4px 0;"><?php echo $tot_buku + $tot_peng; ?></div>
-                <div style="font-size:12px;color:#6B7280;"><?php echo $tot_buku; ?> Buku &middot; <?php echo $tot_peng; ?> PkM</div>
+            <div class="ppb-sc-kpi-card">
+                <div class="ppb-sc-kpi-label">Buku &amp; PkM</div>
+                <div class="ppb-sc-kpi-value"><?php echo $tot_buku + $tot_peng; ?></div>
+                <div class="ppb-sc-kpi-sub"><?php echo $tot_buku; ?> Buku &middot; <?php echo $tot_peng; ?> PkM</div>
             </div>
         </div>
 
-        <!-- SINTA Sync Banner Card -->
+        <!-- SINTA Sync Card -->
         <?php $sinta_token = bk_fip_get_sinta_sync_token(); ?>
-        <div style="background:linear-gradient(135deg, #0D3B22 0%, #155532 100%);border-radius:16px;padding:22px 28px;color:#ffffff;margin-bottom:26px;box-shadow:0 4px 16px rgba(13,59,34,0.12);">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
-                <div style="max-width:650px;">
-                    <h2 style="font-size:17px;font-weight:700;color:#ffffff;margin:0 0 6px 0;">
-                        Sinkronisasi Langsung SINTA Kemdiktisaintek
-                    </h2>
-                    <p style="font-size:12.5px;line-height:1.55;color:rgba(255,255,255,0.85);margin:0 0 8px 0;">
-                        Tarik skor SINTA, publikasi (Scopus, Garuda, Google Scholar), penelitian, pengabdian masyarakat, dan buku langsung dari SINTA berdasarkan SINTA ID masing-masing dosen tanpa menimpa editan manual admin.
-                    </p>
-                    <div style="font-size:11.5px;color:#F5B82E;">
-                        &bull; Terakhir disinkronkan: <strong id="bk-last-synced-label"><?php echo esc_html($last_synced); ?></strong>
+        <div class="ppb-sc-card">
+            <div class="ppb-sc-card-header">
+                <div style="max-width:680px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <h2 class="ppb-sc-card-title" style="margin:0;">Sinkronisasi Langsung SINTA Kemdiktisaintek</h2>
+                        <span class="ppb-sc-badge-success">Live API</span>
                     </div>
+                    <p class="ppb-sc-card-desc">
+                        Tarik skor SINTA, publikasi (Scopus, Garuda, Google Scholar), penelitian, pengabdian masyarakat, dan buku langsung dari SINTA tanpa menimpa editan manual admin.
+                        &bull; Terakhir disinkronkan: <strong id="bk-last-synced-label"><?php echo esc_html($last_synced); ?></strong>
+                    </p>
                 </div>
-                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-                    <button type="button" id="bk-batch-sinta-btn" onclick="bkStartBatchSintaSync()" class="button button-primary" style="background:#F5B82E;color:#0D3B22;border:none;font-size:13.5px;font-weight:700;padding:10px 22px;border-radius:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.2);transition:all 0.2s;">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <button type="button" id="bk-batch-sinta-btn" onclick="bkStartBatchSintaSync()" class="ppb-sc-btn ppb-sc-btn-primary">
                         ⚡ Sync Semua Dosen Sekarang
                     </button>
-                    <button type="button" onclick="var el=document.getElementById('bk-gha-token-box');el.style.display=(el.style.display==='none'?'block':'none');" class="button" style="background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.3);font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer;">
+                    <button type="button" onclick="var el=document.getElementById('bk-gha-token-box');el.style.display=(el.style.display==='none'?'block':'none');" class="ppb-sc-btn ppb-sc-btn-outline">
                         🔑 Token GitHub Actions
                     </button>
                 </div>
             </div>
 
-            <!-- Batch Progress Bar -->
-            <div id="bk-sinta-progress-wrap" style="display:none;margin-top:16px;background:rgba(0,0,0,0.22);border-radius:10px;padding:12px 14px;">
-                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-                    <span id="bk-sinta-progress-text">Mempersiapkan sinkronisasi SINTA...</span>
-                    <strong id="bk-sinta-progress-pct" style="color:#F5B82E;">0%</strong>
+            <div class="ppb-sc-card-body ppb-sc-stack" id="bk-sinta-status-area" style="padding-top:0;padding-bottom:0;">
+                <!-- Batch Progress Bar -->
+                <div id="bk-sinta-progress-wrap" class="ppb-sc-subcard" style="display:none;margin:14px 0;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+                        <span id="bk-sinta-progress-text">Mempersiapkan sinkronisasi SINTA...</span>
+                        <strong id="bk-sinta-progress-pct" style="color:var(--shadcn-primary);">0%</strong>
+                    </div>
+                    <div style="height:8px;background:var(--shadcn-border);border-radius:999px;overflow:hidden;">
+                        <div id="bk-sinta-progress-bar" style="height:100%;width:0%;background:var(--shadcn-primary);transition:width 0.25s ease;"></div>
+                    </div>
                 </div>
-                <div style="height:8px;background:rgba(255,255,255,0.15);border-radius:999px;overflow:hidden;">
-                    <div id="bk-sinta-progress-bar" style="height:100%;width:0%;background:#F5B82E;transition:width 0.25s ease;"></div>
-                </div>
-            </div>
 
-            <!-- GitHub Actions Token Box -->
-            <div id="bk-gha-token-box" style="display:none;margin-top:16px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:14px;">
-                <div style="font-size:12px;color:rgba(255,255,255,0.9);margin-bottom:8px;">
-                    Simpan token berikut ke GitHub Repository Secrets (<code>BK_SINTA_SYNC_TOKEN</code>) bersama <code>WP_SITE_URL</code> (<code><?php echo esc_html(home_url()); ?></code>) untuk jadwal sync otomatis mingguan:
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                    <input type="text" id="bk-sinta-token-input" readonly value="<?php echo esc_attr($sinta_token); ?>" style="flex:1;min-width:260px;font-family:monospace;font-size:12px;background:#ffffff;color:#0D3B22;border:none;border-radius:6px;padding:6px 10px;">
-                    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('bk-sinta-token-input').value);this.textContent='✓ Tersalin';setTimeout(()=>this.textContent='Salin Token',1500);" class="button" style="background:#F5B82E;color:#0D3B22;border:none;font-weight:700;border-radius:6px;">Salin Token</button>
-                    <button type="button" onclick="bkRegenerateSintaToken(this)" class="button" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.3);border-radius:6px;">Regenerate</button>
+                <!-- GitHub Actions Token Box -->
+                <div id="bk-gha-token-box" class="ppb-sc-subcard" style="display:none;margin:14px 0;">
+                    <p class="ppb-sc-field-desc" style="margin-bottom:8px;">
+                        Simpan token berikut ke GitHub Repository Secrets (<code class="ppb-sc-mono">BK_SINTA_SYNC_TOKEN</code>) bersama <code class="ppb-sc-mono">WP_SITE_URL</code> (<code class="ppb-sc-mono"><?php echo esc_html(home_url()); ?></code>) untuk jadwal sync otomatis mingguan:
+                    </p>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <input type="text" id="bk-sinta-token-input" readonly value="<?php echo esc_attr($sinta_token); ?>" class="ppb-sc-input ppb-sc-mono" style="flex:1;min-width:260px;">
+                        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('bk-sinta-token-input').value);this.textContent='✓ Tersalin';setTimeout(()=>this.textContent='Salin Token',1500);" class="ppb-sc-btn ppb-sc-btn-gold ppb-sc-btn-sm">Salin Token</button>
+                        <button type="button" onclick="bkRegenerateSintaToken(this)" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm">Regenerate</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -4293,461 +4327,452 @@ function bk_fip_render_sync_dosen_page() {
         <form method="post" action="" id="bk-dosen-order-form">
             <?php wp_nonce_field('bk_dosen_order_action', 'bk_dosen_order_nonce'); ?>
 
-            <div style="background:#ffffff;border:1.5px solid #D4E3D8;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,0.05);margin-bottom:30px;">
+            <div class="ppb-sc-card">
                 <!-- Header Toolbar -->
-                <div style="padding:20px 24px;border-bottom:1.5px solid #E5E7EB;background:#FAF8F5;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px;">
-                        <div>
-                            <h3 style="margin:0 0 4px 0;font-size:17px;font-weight:800;color:#0D3B22;display:flex;align-items:center;gap:8px;">
-                                <span>📋 Pengaturan Urutan Tampilan &amp; Edit Profil Dosen</span>
-                            </h3>
-                            <p style="margin:0;font-size:12.5px;color:#4B5563;">
-                                Klik tombol <strong>✏️ Edit Data</strong> pada dosen mana pun untuk mengedit NIP, nama panggilan, kepakaran, foto transparan, atau kontak. Atur urutan dengan input nomor atau panah <strong>▲/▼</strong>.
-                            </p>
-                        </div>
-                        <div>
-                            <button type="submit" name="bk_save_dosen_order" class="button button-primary" style="background:#0D3B22;color:#F5B82E;border:1.5px solid #0D3B22;font-size:13.5px;font-weight:700;padding:8px 22px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 3px 10px rgba(13,59,34,0.18);transition:all 0.2s;" onmouseover="this.style.background='#185333';this.style.borderColor='#185333';" onmouseout="this.style.background='#0D3B22';this.style.borderColor='#0D3B22';">
-                                <span>💾 Simpan Urutan Tampilan</span>
-                            </button>
-                        </div>
+                <div class="ppb-sc-card-header">
+                    <div>
+                        <h3 class="ppb-sc-card-title">📋 Pengaturan Urutan Tampilan &amp; Edit Profil Dosen</h3>
+                        <p class="ppb-sc-card-desc">
+                            Klik tombol <strong>✏️ Edit</strong> pada dosen mana pun untuk memperbarui profil, atau atur urutan tampil publik dengan nomor atau panah <strong>▲/▼</strong>.
+                        </p>
                     </div>
-
-                    <!-- Preset Quick Action Buttons -->
-                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px dashed #D4E3D8;">
-                        <span style="font-size:11.5px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:0.04em;">Preset Cepat 1-Klik:</span>
-                        
-                        <button type="button" class="button" onclick="bkApplyPresetHierarchy()" style="background:#ffffff;border:1.5px solid #0D3B22;color:#0D3B22;font-weight:700;font-size:12px;padding:4px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;" onmouseover="this.style.background='#E8F0EA'" onmouseout="this.style.background='#ffffff'">
-                            <span>🏛</span> Preset Hierarki Akademik (Dekan &rarr; Pimpinan &rarr; Guru Besar)
+                    <div>
+                        <button type="submit" name="bk_save_dosen_order" class="ppb-sc-btn ppb-sc-btn-primary">
+                            💾 Simpan Urutan Tampilan
                         </button>
-
-                        <button type="button" class="button" onclick="bkApplyPresetAlphabetical()" style="background:#ffffff;border:1.5px solid #4B5563;color:#374151;font-weight:600;font-size:12px;padding:4px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;" onmouseover="this.style.background='#F3F4F6'" onmouseout="this.style.background='#ffffff'">
-                            <span>🔤</span> Preset Abjad Nama (A &rarr; Z)
-                        </button>
-
-                        <span id="bk-sort-feedback" style="margin-left:auto;font-size:12px;font-weight:600;color:#0D3B22;display:none;padding:4px 10px;background:#E8F0EA;border-radius:6px;"></span>
                     </div>
                 </div>
 
-                <!-- Table -->
-                <div style="overflow-x:auto;">
-                    <table class="wp-list-table widefat striped" id="bk-dosen-sort-table" style="border:none;">
-                        <thead>
-                            <tr style="background:#ffffff;">
-                                <th style="width:100px;text-align:center;padding:12px 8px;font-weight:700;color:#0D3B22;">Urutan</th>
-                                <th style="width:60px;text-align:center;padding:12px 6px;font-weight:700;color:#0D3B22;">Foto</th>
-                                <th style="padding:12px 12px;font-weight:700;color:#0D3B22;">Nama Dosen &amp; NIP</th>
-                                <th style="padding:12px 10px;font-weight:700;color:#0D3B22;">Jabatan / Status</th>
-                                <th style="width:75px;text-align:center;padding:12px 8px;font-weight:700;color:#0D3B22;">Publikasi</th>
-                                <th style="width:75px;text-align:center;padding:12px 8px;font-weight:700;color:#0D3B22;">Penelitian</th>
-                                <th style="width:190px;text-align:center;padding:12px 10px;font-weight:700;color:#0D3B22;">Aksi Kelola</th>
-                            </tr>
-                        </thead>
-                        <tbody id="bk-dosen-tbody">
-                            <?php if (empty($all_dosen)) : ?>
-                                <tr><td colspan="7" style="text-align:center;padding:40px;color:#6B7280;">Belum ada data dosen. Silakan klik tombol sinkronisasi di atas.</td></tr>
-                            <?php else : 
-                                $all_matkul = function_exists('ppb_get_mata_kuliah_list') ? ppb_get_mata_kuliah_list(true) : array();
-                                $mk_ids_by_dosen = array();
-                                if (is_array($all_matkul)) {
-                                    foreach ($all_matkul as $mk_row) {
-                                        $mid = sanitize_key($mk_row['id'] ?? '');
-                                        if ($mid === '' || empty($mk_row['dosen_slugs']) || !is_array($mk_row['dosen_slugs'])) continue;
-                                        foreach ($mk_row['dosen_slugs'] as $ds_slug) {
-                                            $ds_slug = sanitize_title($ds_slug);
-                                            if ($ds_slug !== '') {
-                                                $mk_ids_by_dosen[$ds_slug][] = $mid;
+                <div class="ppb-sc-card-body ppb-sc-stack">
+                    <!-- Search & Preset Toolbar -->
+                    <div class="ppb-sc-toolbar">
+                        <input type="search" id="bk-dosen-admin-search" class="ppb-sc-input" style="max-width:290px;" placeholder="Cari nama dosen, NIP, atau kepakaran...">
+                        <span class="ppb-sc-muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Preset:</span>
+                        <button type="button" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm" onclick="bkApplyPresetHierarchy()">
+                            🏛 Hierarki Akademik
+                        </button>
+                        <button type="button" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm" onclick="bkApplyPresetAlphabetical()">
+                            🔤 Abjad (A &rarr; Z)
+                        </button>
+                        <span id="bk-sort-feedback" class="ppb-sc-badge-success" style="margin-left:auto;display:none;"></span>
+                    </div>
+
+                    <!-- Table -->
+                    <div style="overflow-x:auto;border:1px solid var(--shadcn-border);border-radius:8px;">
+                        <table class="wp-list-table widefat striped" id="bk-dosen-sort-table" style="border:none;">
+                            <thead>
+                                <tr>
+                                    <th style="width:105px;text-align:center;">Urutan</th>
+                                    <th style="width:60px;text-align:center;">Foto</th>
+                                    <th>Nama Dosen &amp; NIP</th>
+                                    <th>Jabatan / Status</th>
+                                    <th style="width:80px;text-align:center;">Publikasi</th>
+                                    <th style="width:80px;text-align:center;">Penelitian</th>
+                                    <th style="width:205px;text-align:center;">Aksi Kelola</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bk-dosen-tbody">
+                                <?php if (empty($all_dosen)) : ?>
+                                    <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--shadcn-muted-foreground);">Belum ada data dosen. Silakan klik tombol sinkronisasi di atas.</td></tr>
+                                <?php else :
+                                    $all_matkul = function_exists('ppb_get_mata_kuliah_list') ? ppb_get_mata_kuliah_list(true) : array();
+                                    $mk_ids_by_dosen = array();
+                                    if (is_array($all_matkul)) {
+                                        foreach ($all_matkul as $mk_row) {
+                                            $mid = sanitize_key($mk_row['id'] ?? '');
+                                            if ($mid === '' || empty($mk_row['dosen_slugs']) || !is_array($mk_row['dosen_slugs'])) continue;
+                                            foreach ($mk_row['dosen_slugs'] as $ds_slug) {
+                                                $ds_slug = sanitize_title($ds_slug);
+                                                if ($ds_slug !== '') {
+                                                    $mk_ids_by_dosen[$ds_slug][] = $mid;
+                                                }
                                             }
                                         }
                                     }
-                                }
-                                $no = 1;
-                                $total_count = count($all_dosen);
-                                foreach ($all_dosen as $d) : 
-                                    $slug = $d['slug'] ?? '';
-                                    $mk_ids_for_d = array_values(array_unique($mk_ids_by_dosen[sanitize_title($slug)] ?? array()));
-                                    $mk_cnt_for_d = !empty($mk_ids_for_d) ? count($mk_ids_for_d) : count($d['mata_kuliah'] ?? array());
-                                    $nama_lengkap = $d['nama_lengkap'] ?? ($d['nama'] ?? '');
-                                    $nama_panggilan = $d['nama_panggilan'] ?? '';
-                                    $jabatan = $d['jabatan_fungsional'] ?? 'Dosen BK';
-                                    $jab_struktural = $d['jabatan_struktural'] ?? '';
-                                    $profile_url = '/profil/dosen/' . $slug . '/';
-                                    $pub_cnt = (int)($d['stat']['publikasi'] ?? count($d['publikasi'] ?? array()));
-                                    $pen_cnt = (int)($d['stat']['penelitian'] ?? count($d['penelitian'] ?? array()));
-                                    $buku_cnt = (int)($d['stat']['buku'] ?? count($d['buku'] ?? array()));
-                                    $h_rank = bk_fip_get_dosen_hierarchy_rank($slug, $nama_lengkap, $jabatan);
-                                    $foto_link = $d['foto_link'] ?? '';
-                                    $kepakaran_str = implode(', ', $d['kepakaran'] ?? array());
+                                    $no = 1;
+                                    $total_count = count($all_dosen);
+                                    foreach ($all_dosen as $d) :
+                                        $slug = $d['slug'] ?? '';
+                                        $mk_ids_for_d = array_values(array_unique($mk_ids_by_dosen[sanitize_title($slug)] ?? array()));
+                                        $mk_cnt_for_d = !empty($mk_ids_for_d) ? count($mk_ids_for_d) : count($d['mata_kuliah'] ?? array());
+                                        $nama_lengkap = $d['nama_lengkap'] ?? ($d['nama'] ?? '');
+                                        $nama_panggilan = $d['nama_panggilan'] ?? '';
+                                        $jabatan = $d['jabatan_fungsional'] ?? 'Dosen BK';
+                                        $jab_struktural = $d['jabatan_struktural'] ?? '';
+                                        $profile_url = '/profil/dosen/' . $slug . '/';
+                                        $pub_cnt = (int)($d['stat']['publikasi'] ?? count($d['publikasi'] ?? array()));
+                                        $pen_cnt = (int)($d['stat']['penelitian'] ?? count($d['penelitian'] ?? array()));
+                                        $h_rank = bk_fip_get_dosen_hierarchy_rank($slug, $nama_lengkap, $jabatan);
+                                        $foto_link = $d['foto_link'] ?? '';
+                                        $kepakaran_str = implode(', ', $d['kepakaran'] ?? array());
 
-                                    // Badge styling
-                                    $badge_label = 'DOSEN PPB';
-                                    $badge_bg = '#F3F4F6';
-                                    $badge_col = '#374151';
-                                    $badge_border = '#E5E7EB';
-                                    if (strpos(strtolower($nama_lengkap), 'prof.') !== false || strpos(strtolower($jabatan), 'guru besar') !== false) {
-                                        $badge_label = 'GURU BESAR';
-                                        $badge_bg = '#FEF3C7';
-                                        $badge_col = '#92400E';
-                                        $badge_border = '#FDE68A';
-                                    } elseif (strpos(strtolower($nama_lengkap), 'dr.') !== false || strpos(strtolower($jabatan), 'doktor') !== false) {
-                                        $badge_label = 'DOKTOR';
-                                        $badge_bg = '#E0E7FF';
-                                        $badge_col = '#3730A3';
-                                        $badge_border = '#C7D2FE';
-                                    } elseif (strpos(strtolower($jabatan), 'lektor kepala') !== false) {
-                                        $badge_label = 'LEKTOR KEPALA';
-                                        $badge_bg = '#E8F0EA';
-                                        $badge_col = '#0D3B22';
-                                        $badge_border = '#D4E3D8';
-                                    }
+                                        $badge_label = 'DOSEN PPB';
+                                        $badge_cls = 'ppb-sc-badge';
+                                        if (strpos(strtolower($nama_lengkap), 'prof.') !== false || strpos(strtolower($jabatan), 'guru besar') !== false) {
+                                            $badge_label = 'GURU BESAR';
+                                            $badge_cls = 'ppb-sc-badge-warning';
+                                        } elseif (strpos(strtolower($nama_lengkap), 'dr.') !== false || strpos(strtolower($jabatan), 'doktor') !== false) {
+                                            $badge_label = 'DOKTOR';
+                                            $badge_cls = 'ppb-sc-badge-info';
+                                        } elseif (strpos(strtolower($jabatan), 'lektor kepala') !== false) {
+                                            $badge_label = 'LEKTOR KEPALA';
+                                            $badge_cls = 'ppb-sc-badge-success';
+                                        }
 
-                                    // JSON data attribute for Edit Modal
-                                    $edit_json = htmlspecialchars(json_encode(array(
-                                        'slug'               => $slug,
-                                        'nama_lengkap'       => $nama_lengkap,
-                                        'nama_panggilan'     => $nama_panggilan,
-                                        'nip'                => $d['nip'] ?? '',
-                                        'nidn'               => $d['nidn'] ?? '',
-                                        'jabatan_fungsional' => $jabatan,
-                                        'jabatan_struktural' => $jab_struktural,
-                                        'unit'               => $d['unit'] ?? 'S1 Bimbingan dan Konseling',
-                                        'foto_link'          => $foto_link,
-                                        'kepakaran'          => $kepakaran_str,
-                                        'sinta_id'           => $d['sinta_id'] ?? '',
-                                        'sinta_url'          => $d['sinta_url'] ?? '',
-                                        'scholar_url'        => $d['scholar_url'] ?? '',
-                                        'scopus_url'         => $d['scopus_url'] ?? '',
-                                        'email'              => $d['email'] ?? '',
-                                        'no_hp'              => $d['no_hp'] ?? '',
-                                        'ruang_kerja'        => $d['ruang_kerja'] ?? '',
-                                        'bio'                => $d['bio'] ?? '',
-                                        'pendidikan'         => $d['pendidikan'] ?? array(),
-                                        'pengalaman'         => $d['pengalaman'] ?? array(),
-                                        'mk_ids'             => $mk_ids_for_d,
-                                    )), ENT_QUOTES, 'UTF-8');
-                            ?>
-                                <tr id="dosen-row-<?php echo esc_attr($slug); ?>" data-slug="<?php echo esc_attr($slug); ?>" data-nama="<?php echo esc_attr($nama_lengkap); ?>" data-rank="<?php echo (int)$h_rank; ?>" style="transition:background 0.3s ease;">
-                                    <td style="text-align:center;vertical-align:middle;padding:10px 6px;">
-                                        <div style="display:inline-flex;align-items:center;justify-content:center;gap:3px;">
-                                            <input type="number" class="bk-order-input" name="dosen_order[<?php echo esc_attr($slug); ?>]" value="<?php echo $no; ?>" min="1" max="<?php echo $total_count; ?>" style="width:48px;height:32px;text-align:center;font-weight:700;font-size:13px;border:1.5px solid #D4E3D8;border-radius:8px;color:#0D3B22;background:#FAF8F5;" onchange="bkOnNumberChange(this)">
-                                            <div style="display:inline-flex;flex-direction:column;gap:2px;">
-                                                <button type="button" class="button button-small" onclick="bkMoveRow(this, -1)" title="Geser ke Atas" style="padding:0 4px;height:15px;line-height:13px;font-size:8px;min-height:15px;font-weight:bold;color:#0D3B22;cursor:pointer;">▲</button>
-                                                <button type="button" class="button button-small" onclick="bkMoveRow(this, 1)" title="Geser ke Bawah" style="padding:0 4px;height:15px;line-height:13px;font-size:8px;min-height:15px;font-weight:bold;color:#0D3B22;cursor:pointer;">▼</button>
+                                        $edit_json = htmlspecialchars(json_encode(array(
+                                            'slug'               => $slug,
+                                            'nama_lengkap'       => $nama_lengkap,
+                                            'nama_panggilan'     => $nama_panggilan,
+                                            'nip'                => $d['nip'] ?? '',
+                                            'nidn'               => $d['nidn'] ?? '',
+                                            'jabatan_fungsional' => $jabatan,
+                                            'jabatan_struktural' => $jab_struktural,
+                                            'unit'               => $d['unit'] ?? 'S1 Bimbingan dan Konseling',
+                                            'foto_link'          => $foto_link,
+                                            'kepakaran'          => $kepakaran_str,
+                                            'sinta_id'           => $d['sinta_id'] ?? '',
+                                            'sinta_url'          => $d['sinta_url'] ?? '',
+                                            'scholar_url'        => $d['scholar_url'] ?? '',
+                                            'scopus_url'         => $d['scopus_url'] ?? '',
+                                            'email'              => $d['email'] ?? '',
+                                            'no_hp'              => $d['no_hp'] ?? '',
+                                            'ruang_kerja'        => $d['ruang_kerja'] ?? '',
+                                            'bio'                => $d['bio'] ?? '',
+                                            'pendidikan'         => $d['pendidikan'] ?? array(),
+                                            'pengalaman'         => $d['pengalaman'] ?? array(),
+                                            'mk_ids'             => $mk_ids_for_d,
+                                        )), ENT_QUOTES, 'UTF-8');
+                                ?>
+                                    <tr id="dosen-row-<?php echo esc_attr($slug); ?>" data-slug="<?php echo esc_attr($slug); ?>" data-nama="<?php echo esc_attr($nama_lengkap); ?>" data-rank="<?php echo (int)$h_rank; ?>">
+                                        <td style="text-align:center;vertical-align:middle;">
+                                            <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">
+                                                <input type="number" class="bk-order-input ppb-sc-input" name="dosen_order[<?php echo esc_attr($slug); ?>]" value="<?php echo $no; ?>" min="1" max="<?php echo $total_count; ?>" style="width:52px;height:32px;text-align:center;font-weight:700;padding:2px;" onchange="bkOnNumberChange(this)">
+                                                <div style="display:inline-flex;flex-direction:column;gap:2px;">
+                                                    <button type="button" class="button button-small" onclick="bkMoveRow(this, -1)" title="Geser ke Atas" style="padding:0 5px;height:15px;line-height:13px;font-size:8px;min-height:15px;">▲</button>
+                                                    <button type="button" class="button button-small" onclick="bkMoveRow(this, 1)" title="Geser ke Bawah" style="padding:0 5px;height:15px;line-height:13px;font-size:8px;min-height:15px;">▼</button>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td style="text-align:center;vertical-align:middle;padding:8px 6px;">
-                                        <?php if ($foto_link) : ?>
-                                            <img src="<?php echo esc_url(function_exists('bk_resolve_theme_asset_url') ? bk_resolve_theme_asset_url($foto_link) : $foto_link); ?>" alt="<?php echo esc_attr($nama_lengkap); ?>" style="width:40px;height:40px;border-radius:10px;object-fit:cover;object-position:50% 18%;border:1.5px solid #0D3B22;display:block;margin:0 auto;box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                                        <?php else : ?>
-                                            <div style="width:40px;height:40px;border-radius:10px;background:#0D3B22;color:#F5B82E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin:0 auto;">
-                                                <?php echo esc_html(strtoupper(substr($slug, 0, 2))); ?>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td style="vertical-align:middle;padding:10px 12px;">
-                                        <div style="display:flex;align-items:center;gap:6px;">
-                                            <strong style="font-size:13.5px;color:#111827;"><?php echo esc_html($nama_lengkap); ?></strong>
-                                            <?php if ($nama_panggilan) : ?>
-                                                <span style="font-size:11px;background:#FEF3C7;color:#92400E;padding:1px 6px;border-radius:4px;font-weight:600;">(<?php echo esc_html($nama_panggilan); ?>)</span>
+                                        </td>
+                                        <td style="text-align:center;vertical-align:middle;">
+                                            <?php if ($foto_link) : ?>
+                                                <img src="<?php echo esc_url(function_exists('bk_resolve_theme_asset_url') ? bk_resolve_theme_asset_url($foto_link) : $foto_link); ?>" alt="<?php echo esc_attr($nama_lengkap); ?>" style="width:40px;height:40px;border-radius:8px;object-fit:cover;object-position:50% 18%;border:1px solid var(--shadcn-border);display:block;margin:0 auto;">
+                                            <?php else : ?>
+                                                <div style="width:40px;height:40px;border-radius:8px;background:var(--shadcn-primary);color:#F5B82E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin:0 auto;">
+                                                    <?php echo esc_html(strtoupper(substr($slug, 0, 2))); ?>
+                                                </div>
                                             <?php endif; ?>
-                                        </div>
-                                        <div style="font-family:monospace;font-size:11px;color:#6B7280;margin-top:2px;">
-                                            NIP. <?php echo esc_html($d['nip'] ?: '-'); ?>
-                                            <?php if (!empty($d['nidn'])) : ?> &middot; NIDN. <?php echo esc_html($d['nidn']); ?><?php endif; ?>
-                                        </div>
-                                        <?php if (!empty($kepakaran_str)) : ?>
-                                            <div style="font-size:10.5px;color:#185333;margin-top:2px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                                🎯 <?php echo esc_html($kepakaran_str); ?>
+                                        </td>
+                                        <td style="vertical-align:middle;">
+                                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                                <strong style="font-size:13.5px;"><?php echo esc_html($nama_lengkap); ?></strong>
+                                                <?php if ($nama_panggilan) : ?>
+                                                    <span class="ppb-sc-badge-warning">(<?php echo esc_html($nama_panggilan); ?>)</span>
+                                                <?php endif; ?>
                                             </div>
-                                        <?php endif; ?>
-                                        <div style="margin-top:4px;">
-                                            <span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;background:#E8F0EA;color:#0D3B22;border:1px solid #C5DACB;padding:1px 7px;border-radius:999px;">📖 <?php echo (int) $mk_cnt_for_d; ?> MK Diampu</span>
-                                        </div>
-                                    </td>
-                                    <td style="vertical-align:middle;padding:10px;">
-                                        <span style="background:<?php echo $badge_bg; ?>;color:<?php echo $badge_col; ?>;border:1px solid <?php echo $badge_border; ?>;padding:3px 8px;border-radius:9999px;font-size:10.5px;font-weight:700;letter-spacing:0.03em;display:inline-block;white-space:nowrap;">
-                                            <?php echo $badge_label; ?>
-                                        </span>
-                                        <?php if ($jab_struktural) : ?>
-                                            <div style="font-size:10.5px;font-weight:600;color:#0D3B22;margin-top:3px;">
-                                                🏛 <?php echo esc_html($jab_struktural); ?>
+                                            <div class="ppb-sc-mono ppb-sc-muted" style="margin-top:2px;">
+                                                NIP. <?php echo esc_html($d['nip'] ?: '-'); ?>
+                                                <?php if (!empty($d['nidn'])) : ?> &middot; NIDN. <?php echo esc_html($d['nidn']); ?><?php endif; ?>
                                             </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td style="text-align:center;vertical-align:middle;padding:10px;"><strong style="color:#0D3B22;font-size:13px;"><?php echo $pub_cnt; ?></strong></td>
-                                    <td style="text-align:center;vertical-align:middle;padding:10px;"><strong style="color:#0D3B22;font-size:13px;"><?php echo $pen_cnt; ?></strong></td>
-                                    <td style="text-align:center;vertical-align:middle;padding:10px;">
-                                        <div style="display:inline-flex;gap:6px;align-items:center;">
-                                            <button type="button" class="button button-small bk-sync-sinta-btn" data-slug="<?php echo esc_attr($slug); ?>" data-nama="<?php echo esc_attr($nama_lengkap); ?>" onclick="bkSyncSingleSinta('<?php echo esc_js($slug); ?>', this)" title="Tarik data terbaru dari SINTA" style="background:#E8F0EA;color:#0D3B22;border:1px solid #C5DACB;font-weight:700;border-radius:6px;padding:4px 9px;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;">
-                                                <span>🔄 SINTA</span>
-                                            </button>
-                                            <button type="button" class="button button-small" onclick='bkOpenEditModal(<?php echo $edit_json; ?>)' style="background:#F5B82E;color:#0D3B22;border:none;font-weight:700;border-radius:6px;padding:4px 10px;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,0.1);">
-                                                <span>✏️ Edit</span>
-                                            </button>
-                                            <a href="<?php echo esc_url($profile_url); ?>" target="_blank" class="button button-small" style="background:#0D3B22;color:#ffffff;border:none;font-weight:600;border-radius:6px;padding:4px 10px;font-size:11.5px;display:inline-flex;align-items:center;gap:3px;">
-                                                <span>Buka ↗</span>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php 
-                                $no++;
-                                endforeach; 
-                            endif; ?>
-                        </tbody>
-                    </table>
+                                            <?php if (!empty($kepakaran_str)) : ?>
+                                                <div class="ppb-sc-muted" style="margin-top:2px;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                                    🎯 <?php echo esc_html($kepakaran_str); ?>
+                                                </div>
+                                            <?php endif; ?>
+                                            <div style="margin-top:4px;">
+                                                <span class="ppb-sc-badge-success">📖 <?php echo (int) $mk_cnt_for_d; ?> MK Diampu</span>
+                                            </div>
+                                        </td>
+                                        <td style="vertical-align:middle;">
+                                            <span class="<?php echo esc_attr($badge_cls); ?>"><?php echo esc_html($badge_label); ?></span>
+                                            <?php if ($jab_struktural) : ?>
+                                                <div class="ppb-sc-muted" style="font-weight:600;color:var(--shadcn-primary);margin-top:4px;">🏛 <?php echo esc_html($jab_struktural); ?></div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td style="text-align:center;vertical-align:middle;"><strong style="color:var(--shadcn-primary);"><?php echo $pub_cnt; ?></strong></td>
+                                        <td style="text-align:center;vertical-align:middle;"><strong style="color:var(--shadcn-primary);"><?php echo $pen_cnt; ?></strong></td>
+                                        <td style="text-align:center;vertical-align:middle;white-space:nowrap;">
+                                            <div style="display:inline-flex;gap:5px;align-items:center;">
+                                                <button type="button" class="ppb-sc-btn ppb-sc-btn-sm ppb-sc-btn-outline bk-sync-sinta-btn" data-slug="<?php echo esc_attr($slug); ?>" data-nama="<?php echo esc_attr($nama_lengkap); ?>" onclick="bkSyncSingleSinta('<?php echo esc_js($slug); ?>', this)" title="Tarik data terbaru dari SINTA">🔄 SINTA</button>
+                                                <button type="button" class="ppb-sc-btn ppb-sc-btn-sm ppb-sc-btn-gold" onclick='bkOpenEditModal(<?php echo $edit_json; ?>)'>✏️ Edit</button>
+                                                <a href="<?php echo esc_url($profile_url); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-sm ppb-sc-btn-primary">Buka ↗</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php
+                                    $no++;
+                                    endforeach;
+                                endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <!-- Footer Toolbar -->
-                <div style="padding:16px 24px;border-top:1.5px solid #E5E7EB;background:#FAF8F5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-                    <div style="font-size:12.5px;color:#4B5563;">
-                        Menampilkan <strong style="color:#0D3B22;"><?php echo count($all_dosen); ?> Dosen</strong>. Klik tombol simpan untuk menerapkan urutan ke website publik.
-                    </div>
-                    <div>
-                        <button type="submit" name="bk_save_dosen_order" class="button button-primary" style="background:#0D3B22;color:#F5B82E;border:1.5px solid #0D3B22;font-size:13.5px;font-weight:700;padding:8px 24px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:0 3px 10px rgba(13,59,34,0.18);">
-                            <span>💾 Simpan Urutan Tampilan</span>
-                        </button>
-                    </div>
+                <div class="ppb-sc-sticky-bar">
+                    <span class="ppb-sc-muted">Menampilkan <strong style="color:var(--shadcn-primary);"><?php echo count($all_dosen); ?> Dosen</strong>. Klik simpan untuk menerapkan urutan ke website publik.</span>
+                    <button type="submit" name="bk_save_dosen_order" class="ppb-sc-btn ppb-sc-btn-primary">💾 Simpan Urutan Tampilan</button>
                 </div>
             </div>
         </form>
 
         <!-- EDIT DOSEN MODAL -->
-        <div id="bk-edit-modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
-            <div style="background:#ffffff;border-radius:20px;max-width:850px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;position:relative;">
-                
+        <div id="bk-edit-modal-backdrop" class="ppb-sc-dialog-backdrop" style="display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:20px;">
+            <div class="ppb-sc-dialog" style="max-width:860px;width:100%;max-height:92vh;overflow-y:auto;">
                 <!-- Modal Header -->
-                <div style="padding:20px 26px;border-bottom:1.5px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;background:#FAF8F5;border-radius:20px 20px 0 0;position:sticky;top:0;z-index:10;">
+                <div class="ppb-sc-dialog-header" style="position:sticky;top:0;z-index:10;">
                     <div>
-                        <h2 id="modal-title" style="margin:0 0 4px 0;font-size:18px;font-weight:800;color:#0D3B22;">Edit Data Profil Dosen</h2>
-                        <p style="margin:0;font-size:12.5px;color:#6B7280;">Perbarui data identitas, fokus kepakaran, kontak, dan foto profil cutout transparan.</p>
+                        <h2 id="modal-title" class="ppb-sc-dialog-title">Edit Data Profil Dosen</h2>
+                        <p class="ppb-sc-dialog-desc">Perbarui data identitas, fokus kepakaran, kontak, dan foto profil cutout transparan.</p>
                     </div>
-                    <button type="button" onclick="bkCloseEditModal()" style="background:#F3F4F6;border:none;font-size:18px;font-weight:bold;color:#4B5563;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;" title="Tutup">&times;</button>
+                    <button type="button" onclick="bkCloseEditModal()" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm" title="Tutup">&times;</button>
                 </div>
 
                 <!-- Modal Body Form -->
-                <form method="post" action="" id="bk-modal-form" onsubmit="return bkPrepareSubmit()" style="padding:24px 26px;">
+                <form method="post" action="" id="bk-modal-form" onsubmit="return bkPrepareSubmit()">
                     <input type="hidden" name="pendidikan_json" id="edit-pendidikan-json" value="">
                     <input type="hidden" name="pengalaman_json" id="edit-pengalaman-json" value="">
                     <?php wp_nonce_field('bk_edit_dosen_action', 'bk_edit_dosen_nonce'); ?>
                     <input type="hidden" name="dosen_slug" id="edit-slug" value="">
 
-                    <!-- Section 1: Identitas Pokok & Panggilan -->
-                    <div style="background:#F9FBFA;border:1px solid #D4E3D8;border-radius:14px;padding:18px;margin-bottom:20px;">
-                        <h4 style="margin:0 0 14px 0;font-size:13px;font-weight:700;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;">
-                            <span>👤 Identitas Dosen &amp; Panggilan</span>
-                        </h4>
-                        
-                        <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;">
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Nama Lengkap &amp; Gelar Akademik:</label>
-                                <input type="text" name="nama_lengkap" id="edit-nama-lengkap" required style="width:100%;height:38px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 12px;font-size:13.5px;font-weight:600;">
-                                <span style="font-size:11px;color:#6B7280;">Contoh: Prof. Dr. Abdul Saman, M.Si., Kons.</span>
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Nama Panggilan / Singkat:</label>
-                                <input type="text" name="nama_panggilan" id="edit-nama-panggilan" style="width:100%;height:38px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 12px;font-size:13.5px;">
-                                <span style="font-size:11px;color:#6B7280;">Contoh: Prof. Saman</span>
-                            </div>
-                        </div>
-
-                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Nomor Induk Pegawai (NIP):</label>
-                                <input type="text" name="nip" id="edit-nip" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:13px;font-family:monospace;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">NIDN (Kemenristekdikti):</label>
-                                <input type="text" name="nidn" id="edit-nidn" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:13px;font-family:monospace;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Jabatan Fungsional:</label>
-                                <input type="text" name="jabatan_fungsional" id="edit-jabatan-fungsional" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:13px;">
-                            </div>
-                        </div>
-
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Jabatan Struktural / Peran Tambahan (Opsional):</label>
-                                <input type="text" name="jabatan_struktural" id="edit-jabatan-struktural" placeholder="Contoh: Dekan FIP UNM / Ketua Jurusan BK" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:13px;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Unit / Program Studi:</label>
-                                <input type="text" name="unit" id="edit-unit" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:13px;">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Section 2: Foto Profil Transparan -->
-                    <div style="background:#F9FBFA;border:1px solid #D4E3D8;border-radius:14px;padding:18px;margin-bottom:20px;">
-                        <h4 style="margin:0 0 14px 0;font-size:13px;font-weight:700;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;">
-                            <span>🖼️ Foto Profil Portrait Transparan</span>
-                        </h4>
-
-                        <div style="display:flex;align-items:flex-start;gap:18px;">
-                            <div title="Klik langsung bagian wajah pada foto untuk mengatur titik fokus" style="position:relative;width:100px;height:120px;border-radius:12px;background:#0D3B22;border:2px dashed #F5B82E;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:crosshair;" id="edit-photo-preview-box">
-                                <img src="" id="edit-photo-preview" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:none;">
-                                <span id="edit-photo-focal-pin" style="position:absolute;width:12px;height:12px;border-radius:99px;background:#F5B82E;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.6);transform:translate(-50%,-50%);pointer-events:none;left:50%;top:15%;display:none;"></span>
-                                <span id="edit-photo-none" style="font-size:11px;color:#F5B82E;font-weight:600;text-align:center;padding:6px;">Tanpa Foto</span>
+                    <div class="ppb-sc-dialog-body">
+                        <div data-sc-tabs id="bk-dosen-modal-tabs">
+                            <div class="ppb-sc-tabs-list" role="tablist">
+                                <button type="button" class="ppb-sc-tab-trigger is-active" data-sc-tab-trigger="identitas">👤 Identitas &amp; Foto</button>
+                                <button type="button" class="ppb-sc-tab-trigger" data-sc-tab-trigger="kepakaran">🎯 Kepakaran &amp; MK</button>
+                                <button type="button" class="ppb-sc-tab-trigger" data-sc-tab-trigger="pendidikan">🎓 Pendidikan &amp; Karir</button>
+                                <button type="button" class="ppb-sc-tab-trigger" data-sc-tab-trigger="kontak">🌐 SINTA &amp; Kontak</button>
                             </div>
 
-                            <div style="flex:1;">
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">URL Foto Profil:</label>
-                                <div style="display:flex;gap:8px;margin-bottom:8px;">
-                                    <input type="text" name="foto_link" id="edit-foto-link" placeholder="https://... atau assets/img/nama.jpg" style="flex:1;height:38px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 12px;font-size:13px;" oninput="bkUpdatePhotoPreview(this.value)">
-                                    <button type="button" class="button" onclick="bkChooseMediaPhoto()" style="background:#0D3B22;color:#ffffff;border:none;font-weight:700;border-radius:8px;padding:0 16px;height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-                                        <span>📁 Pilih / Upload Media</span>
-                                    </button>
+                            <!-- MODAL TAB 1: IDENTITAS & FOTO -->
+                            <div class="ppb-sc-tab-panel is-active" data-sc-tab-panel="identitas">
+                                <div class="ppb-sc-stack">
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">👤 Identitas Dosen &amp; Panggilan</strong>
+                                        <div class="ppb-sc-grid-2">
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">Nama Lengkap &amp; Gelar Akademik:</label>
+                                                <input type="text" name="nama_lengkap" id="edit-nama-lengkap" required class="ppb-sc-input" style="font-weight:600;">
+                                                <span class="ppb-sc-field-desc">Contoh: Prof. Dr. Abdul Saman, M.Si., Kons.</span>
+                                            </div>
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">Nama Panggilan / Singkat:</label>
+                                                <input type="text" name="nama_panggilan" id="edit-nama-panggilan" class="ppb-sc-input">
+                                                <span class="ppb-sc-field-desc">Contoh: Prof. Saman</span>
+                                            </div>
+                                        </div>
+                                        <div class="ppb-sc-grid-3">
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">Nomor Induk Pegawai (NIP):</label>
+                                                <input type="text" name="nip" id="edit-nip" class="ppb-sc-input ppb-sc-mono">
+                                            </div>
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">NIDN (Kemenristekdikti):</label>
+                                                <input type="text" name="nidn" id="edit-nidn" class="ppb-sc-input ppb-sc-mono">
+                                            </div>
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">Jabatan Fungsional:</label>
+                                                <input type="text" name="jabatan_fungsional" id="edit-jabatan-fungsional" class="ppb-sc-input">
+                                            </div>
+                                        </div>
+                                        <div class="ppb-sc-grid-2">
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">Jabatan Struktural / Peran Tambahan (Opsional):</label>
+                                                <input type="text" name="jabatan_struktural" id="edit-jabatan-struktural" placeholder="Contoh: Dekan FIP UNM / Ketua Jurusan BK" class="ppb-sc-input">
+                                            </div>
+                                            <div class="ppb-sc-field">
+                                                <label class="ppb-sc-field-label">Unit / Program Studi:</label>
+                                                <input type="text" name="unit" id="edit-unit" class="ppb-sc-input">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">🖼️ Foto Profil Portrait Transparan</strong>
+                                        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                                            <div title="Klik langsung bagian wajah pada foto untuk mengatur titik fokus" style="position:relative;width:100px;height:120px;border-radius:10px;background:#0D3B22;border:2px dashed #F5B82E;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:crosshair;" id="edit-photo-preview-box">
+                                                <img src="" id="edit-photo-preview" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:none;">
+                                                <span id="edit-photo-focal-pin" style="position:absolute;width:12px;height:12px;border-radius:99px;background:#F5B82E;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.6);transform:translate(-50%,-50%);pointer-events:none;left:50%;top:15%;display:none;"></span>
+                                                <span id="edit-photo-none" style="font-size:11px;color:#F5B82E;font-weight:600;text-align:center;padding:6px;">Tanpa Foto</span>
+                                            </div>
+                                            <div style="flex:1;min-width:240px;" class="ppb-sc-stack">
+                                                <div class="ppb-sc-field">
+                                                    <label class="ppb-sc-field-label">URL Foto Profil:</label>
+                                                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                                        <input type="text" name="foto_link" id="edit-foto-link" placeholder="https://... atau assets/img/nama.jpg" class="ppb-sc-input" style="flex:1;min-width:180px;" oninput="bkUpdatePhotoPreview(this.value)">
+                                                        <button type="button" class="ppb-sc-btn ppb-sc-btn-primary ppb-sc-btn-sm" onclick="bkChooseMediaPhoto()">📁 Pilih / Upload Media</button>
+                                                    </div>
+                                                </div>
+                                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                                    <label class="ppb-sc-field-label" style="margin:0;">Titik Fokus Wajah:</label>
+                                                    <input type="text" name="foto_posisi" id="edit-foto-posisi" value="50% 15%" readonly class="ppb-sc-input ppb-sc-mono" style="width:92px;">
+                                                    <button type="button" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm" onclick="bkSetPhotoFocalPoint('50% 15%')">↺ Reset Atas (50% 15%)</button>
+                                                </div>
+                                                <p class="ppb-sc-field-desc">Klik bagian wajah pada preview foto untuk mengatur fokus pemotongan gambar.</p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                                    <label style="font-size:11.5px;font-weight:700;color:#0D3B22;">Titik Fokus Wajah:</label>
-                                    <input type="text" name="foto_posisi" id="edit-foto-posisi" value="50% 15%" readonly style="width:86px;height:28px;border-radius:6px;border:1px solid #CBD5E1;padding:0 8px;font-size:12px;background:#fff;">
-                                    <button type="button" class="button button-small" onclick="bkSetPhotoFocalPoint('50% 15%')">↺ Reset Atas (50% 15%)</button>
-                                    <span style="font-size:11px;color:#64748b;">Klik langsung bagian wajah pada kotak foto di kiri.</span>
+                            </div>
+
+                            <!-- MODAL TAB 2: KEPAKARAN & MATA KULIAH -->
+                            <div class="ppb-sc-tab-panel" data-sc-tab-panel="kepakaran">
+                                <div class="ppb-sc-stack">
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">🎯 Fokus Kepakaran &amp; Sambutan Profil</strong>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Bidang Kepakaran (Pisahkan dengan koma):</label>
+                                            <input type="text" name="kepakaran_input" id="edit-kepakaran" placeholder="Contoh: Konseling Karir, Psikologi Kepribadian, Terapi CBT, Evaluasi Pendidikan" class="ppb-sc-input">
+                                            <span class="ppb-sc-field-desc">Setiap tag dipisahkan koma dan tampil sebagai chip kepakaran di kartu &amp; profil.</span>
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Biografi Singkat / Sambutan Profil:</label>
+                                            <textarea name="bio" id="edit-bio" rows="4" placeholder="Tuliskan 1-2 paragraf sambutan atau deskripsi rekam jejak kepakaran dosen..." class="ppb-sc-textarea"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                                <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">📖 Mata Kuliah yang Diampu</strong>
+                                                <span id="edit-mk-count" class="ppb-sc-badge-success">0 dipilih</span>
+                                            </div>
+                                            <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mata-kuliah-manager')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-outline ppb-sc-btn-sm">Kelola RPS/SAP &amp; MK ↗</a>
+                                        </div>
+                                        <?php if (!empty($all_matkul) && is_array($all_matkul)) : ?>
+                                            <input type="hidden" name="mk_ids_present" value="1">
+                                            <input type="text" id="edit-mk-search" oninput="bkFilterModalMk(this.value)" placeholder="Cari kode atau nama mata kuliah (mis. BK103, Konseling, S2)..." class="ppb-sc-input">
+                                            <div id="edit-mk-checklist" style="max-height:210px;overflow-y:auto;background:#ffffff;border:1px solid var(--shadcn-border);border-radius:8px;padding:6px;display:grid;gap:4px;">
+                                                <?php foreach ($all_matkul as $mk_opt) :
+                                                    $opt_id   = sanitize_key($mk_opt['id'] ?? '');
+                                                    $opt_kode = (string) ($mk_opt['kode'] ?? '');
+                                                    $opt_nama = (string) ($mk_opt['nama'] ?? '');
+                                                    if ($opt_id === '' || $opt_nama === '') continue;
+                                                    $opt_jenj = (string) ($mk_opt['jenjang'] ?? 'S1');
+                                                    $opt_sks  = (int) ($mk_opt['sks'] ?? 3);
+                                                    $opt_sem  = (int) ($mk_opt['semester'] ?? 1);
+                                                    $opt_rps  = !empty($mk_opt['rps_url']);
+                                                    $opt_search = strtolower(trim($opt_kode . ' ' . $opt_nama . ' ' . $opt_jenj . ' sem ' . $opt_sem));
+                                                ?>
+                                                    <label class="bk-modal-mk-row" data-search="<?php echo esc_attr($opt_search); ?>" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:6px;cursor:pointer;">
+                                                        <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                                            <input type="checkbox" class="bk-modal-mk-cb" name="mk_ids[]" value="<?php echo esc_attr($opt_id); ?>" onchange="bkRefreshModalMkCount()" style="margin:0;flex-shrink:0;">
+                                                            <span class="ppb-sc-badge ppb-sc-mono" style="flex-shrink:0;"><?php echo esc_html($opt_kode); ?></span>
+                                                            <span style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?php echo esc_html($opt_nama); ?></span>
+                                                        </span>
+                                                        <span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-size:10.5px;">
+                                                            <span class="ppb-sc-badge"><?php echo esc_html($opt_jenj); ?> &middot; <?php echo $opt_sks; ?> SKS &middot; Sem <?php echo $opt_sem; ?></span>
+                                                            <?php if ($opt_rps) : ?><span class="ppb-sc-badge-success">RPS</span><?php endif; ?>
+                                                        </span>
+                                                    </label>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php else : ?>
+                                            <p class="ppb-sc-muted" style="margin:0;">Belum ada data mata kuliah terdaftar. Tambahkan melalui menu Manajemen Mata Kuliah.</p>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
-                                <p style="margin:0;font-size:11.5px;line-height:1.5;color:#4B5563;">
-                                    <strong>Rekomendasi:</strong> Default fokus otomatis di bagian atas (<code>50% 15%</code>) agar wajah tidak terpotong. Klik area wajah di preview bila perlu penyesuaian.
-                                </p>
+                            </div>
+
+                            <!-- MODAL TAB 3: PENDIDIKAN & KARIR -->
+                            <div class="ppb-sc-tab-panel" data-sc-tab-panel="pendidikan">
+                                <div class="ppb-sc-stack">
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                            <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">🎓 Riwayat Pendidikan Tinggi</strong>
+                                            <button type="button" class="ppb-sc-btn ppb-sc-btn-gold ppb-sc-btn-sm" onclick="bkAddPendidikanItem('S1','','','')">+ Tambah Pendidikan</button>
+                                        </div>
+                                        <p class="ppb-sc-field-desc">Masukkan jenjang, jurusan/bidang, nama perguruan tinggi, dan tahun kelulusan.</p>
+                                        <div id="edit-pendidikan-list" style="display:grid;gap:8px;"></div>
+                                    </div>
+
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                            <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">💼 Pengalaman Kerja &amp; Organisasi Profesi</strong>
+                                            <button type="button" class="ppb-sc-btn ppb-sc-btn-gold ppb-sc-btn-sm" onclick="bkAddPengalamanItem('','','')">+ Tambah Pengalaman</button>
+                                        </div>
+                                        <p class="ppb-sc-field-desc">Contoh: Dekan FIP UNM, Pengurus ABKIN Sulsel, Asesor BAN-PT, Reviewer Jurnal Nasional.</p>
+                                        <div id="edit-pengalaman-list" style="display:grid;gap:8px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MODAL TAB 4: SINTA & KONTAK -->
+                            <div class="ppb-sc-tab-panel" data-sc-tab-panel="kontak">
+                                <div class="ppb-sc-subcard ppb-sc-stack">
+                                    <strong style="font-size:12.5px;color:var(--shadcn-primary);text-transform:uppercase;">🌐 Repositori Akademik &amp; Kontak Resmi</strong>
+                                    <div class="ppb-sc-grid-3">
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">SINTA ID (Angka):</label>
+                                            <input type="text" name="sinta_id" id="edit-sinta-id" placeholder="6656787" class="ppb-sc-input ppb-sc-mono">
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">SINTA Dikti URL:</label>
+                                            <input type="url" name="sinta_url" id="edit-sinta-url" placeholder="https://sinta.kemdiktisaintek.go.id/authors/profile/..." class="ppb-sc-input">
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Google Scholar URL:</label>
+                                            <input type="url" name="scholar_url" id="edit-scholar-url" placeholder="https://scholar.google.com/citations?user=..." class="ppb-sc-input">
+                                        </div>
+                                    </div>
+                                    <div class="ppb-sc-grid-3">
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Scopus Profile URL:</label>
+                                            <input type="url" name="scopus_url" id="edit-scopus-url" placeholder="https://www.scopus.com/authid/..." class="ppb-sc-input">
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Email Institusi UNM:</label>
+                                            <input type="email" name="email" id="edit-email" placeholder="nama@unm.ac.id" class="ppb-sc-input">
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">WhatsApp / Ruang Kerja:</label>
+                                            <input type="text" name="no_hp" id="edit-nohp" placeholder="08... / Gd FIP Lt. 2" class="ppb-sc-input">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Section 3: Fokus Kepakaran & Biografi -->
-                    <div style="background:#F9FBFA;border:1px solid #D4E3D8;border-radius:14px;padding:18px;margin-bottom:20px;">
-                        <h4 style="margin:0 0 14px 0;font-size:13px;font-weight:700;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;">
-                            <span>🎯 Fokus Kepakaran &amp; Sambutan Profil</span>
-                        </h4>
-
-                        <div style="margin-bottom:14px;">
-                            <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Bidang Kepakaran (Pisahkan dengan koma):</label>
-                            <input type="text" name="kepakaran_input" id="edit-kepakaran" placeholder="Contoh: Konseling Karir, Psikologi Kepribadian, Terapi CBT, Evaluasi Pendidikan" style="width:100%;height:38px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 12px;font-size:13px;">
-                            <span style="font-size:11px;color:#6B7280;">Setiap tag dipisahkan tanda koma <code>,</code> dan akan tampil sebagai badge kepakaran pada kartu &amp; profil.</span>
-                        </div>
-
-                        <div>
-                            <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Biografi Singkat / Sambutan Profil:</label>
-                            <textarea name="bio" id="edit-bio" rows="4" placeholder="Tuliskan 1-2 paragraf sambutan atau deskripsi rekam jejak kepakaran dosen..." style="width:100%;border-radius:8px;border:1.5px solid #D1D5DB;padding:10px 12px;font-size:13px;line-height:1.6;font-family:inherit;"></textarea>
-                        </div>
-                    </div>
-
-                    <!-- Section: Riwayat Pendidikan Tinggi -->
-                    <div style="background:#F9FBFA;border:1px solid #D4E3D8;border-radius:14px;padding:18px;margin-bottom:20px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                            <h4 style="margin:0;font-size:13px;font-weight:700;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;">
-                                <span>🎓 Riwayat Pendidikan Tinggi</span>
-                            </h4>
-                            <button type="button" class="button" onclick="bkAddPendidikanItem('S1','','','')" style="background:#0D3B22;color:#F5B82E;border:none;font-weight:700;padding:5px 14px;border-radius:8px;font-size:12px;cursor:pointer;">
-                                + Tambah Pendidikan
-                            </button>
-                        </div>
-                        <p style="margin:0 0 10px 0;font-size:11.5px;color:#6B7280;">Masukkan jenjang, jurusan/bidang, nama perguruan tinggi, dan tahun kelulusan.</p>
-                        <div id="edit-pendidikan-list" style="display:grid;gap:8px;"></div>
-                    </div>
-
-                    <!-- Section: Pengalaman & Karir Akademik / Organisasi Profesi -->
-                    <div style="background:#F9FBFA;border:1px solid #D4E3D8;border-radius:14px;padding:18px;margin-bottom:20px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                            <h4 style="margin:0;font-size:13px;font-weight:700;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;">
-                                <span>💼 Pengalaman Kerja &amp; Organisasi Profesi</span>
-                            </h4>
-                            <button type="button" class="button" onclick="bkAddPengalamanItem('','','')" style="background:#0D3B22;color:#F5B82E;border:none;font-weight:700;padding:5px 14px;border-radius:8px;font-size:12px;cursor:pointer;">
-                                + Tambah Pengalaman
-                            </button>
-                        </div>
-                        <p style="margin:0 0 10px 0;font-size:11.5px;color:#6B7280;">Contoh: Dekan FIP UNM, Pengurus ABKIN Sulsel, Asesor BAN-PT, Reviewer Jurnal Nasional.</p>
-                        <div id="edit-pengalaman-list" style="display:grid;gap:8px;"></div>
-                    </div>
-
-                    <!-- Section 4: Repositori Akademik & Kontak -->
-                    <div style="background:#F9FBFA;border:1px solid #D4E3D8;border-radius:14px;padding:18px;margin-bottom:24px;">
-                        <h4 style="margin:0 0 14px 0;font-size:13px;font-weight:700;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;">
-                            <span>🌐 Repositori Akademik &amp; Kontak Resmi</span>
-                        </h4>
-
-                        <div style="display:grid;grid-template-columns:160px 1fr 1fr;gap:14px;margin-bottom:14px;">
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">SINTA ID (Angka):</label>
-                                <input type="text" name="sinta_id" id="edit-sinta-id" placeholder="6656787" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;font-family:monospace;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">SINTA Dikti URL:</label>
-                                <input type="url" name="sinta_url" id="edit-sinta-url" placeholder="https://sinta.kemdiktisaintek.go.id/authors/profile/..." style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Google Scholar URL:</label>
-                                <input type="url" name="scholar_url" id="edit-scholar-url" placeholder="https://scholar.google.com/citations?user=..." style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;">
-                            </div>
-                        </div>
-
-                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Scopus Profile URL:</label>
-                                <input type="url" name="scopus_url" id="edit-scopus-url" placeholder="https://www.scopus.com/authid/..." style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Email Institusi UNM:</label>
-                                <input type="email" name="email" id="edit-email" placeholder="nama@unm.ac.id" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;">
-                            </div>
-                            <div>
-                                <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">WhatsApp / Ruang Kerja:</label>
-                                <input type="text" name="no_hp" id="edit-nohp" placeholder="08... / Gd FIP Lt. 2" style="width:100%;height:36px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Mata Kuliah Diampu (Auto-Sync dengan Manajemen Mata Kuliah) -->
-                    <div style="background:#FAF8F5;border:1.5px solid #D4E3D8;border-radius:12px;padding:16px;margin-bottom:20px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <h4 style="margin:0;font-size:13px;font-weight:800;color:#0D3B22;text-transform:uppercase;letter-spacing:0.04em;">📖 Mata Kuliah yang Diampu</h4>
-                                <span id="edit-mk-count" style="background:#0D3B22;color:#F5B82E;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;">0 dipilih</span>
-                            </div>
-                            <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mata-kuliah-manager')); ?>" target="_blank" style="font-size:11.5px;font-weight:700;color:#0D3B22;text-decoration:underline;">Kelola RPS/SAP &amp; MK Baru ↗</a>
-                        </div>
-                        <?php if (!empty($all_matkul) && is_array($all_matkul)) : ?>
-                            <input type="hidden" name="mk_ids_present" value="1">
-                            <input type="text" id="edit-mk-search" oninput="bkFilterModalMk(this.value)" placeholder="Cari kode atau nama mata kuliah (mis. BK103, Konseling, S2)..." style="width:100%;height:34px;border-radius:8px;border:1.5px solid #D1D5DB;padding:0 10px;font-size:12.5px;margin-bottom:10px;background:#ffffff;">
-                            <div id="edit-mk-checklist" style="max-height:210px;overflow-y:auto;background:#ffffff;border:1px solid #D1D5DB;border-radius:8px;padding:6px;display:grid;gap:4px;">
-                                <?php foreach ($all_matkul as $mk_opt) :
-                                    $opt_id   = sanitize_key($mk_opt['id'] ?? '');
-                                    $opt_kode = (string) ($mk_opt['kode'] ?? '');
-                                    $opt_nama = (string) ($mk_opt['nama'] ?? '');
-                                    if ($opt_id === '' || $opt_nama === '') continue;
-                                    $opt_jenj = (string) ($mk_opt['jenjang'] ?? 'S1');
-                                    $opt_sks  = (int) ($mk_opt['sks'] ?? 3);
-                                    $opt_sem  = (int) ($mk_opt['semester'] ?? 1);
-                                    $opt_rps  = !empty($mk_opt['rps_url']);
-                                    $opt_search = strtolower(trim($opt_kode . ' ' . $opt_nama . ' ' . $opt_jenj . ' sem ' . $opt_sem));
-                                ?>
-                                    <label class="bk-modal-mk-row" data-search="<?php echo esc_attr($opt_search); ?>" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:background 0.15s;" onmouseover="this.style.background='#F2F6F3'" onmouseout="this.style.background='transparent'">
-                                        <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-                                            <input type="checkbox" class="bk-modal-mk-cb" name="mk_ids[]" value="<?php echo esc_attr($opt_id); ?>" onchange="bkRefreshModalMkCount()" style="margin:0;flex-shrink:0;">
-                                            <span style="font-family:monospace;font-size:11px;font-weight:700;background:#E8F0EA;color:#0D3B22;padding:2px 6px;border-radius:4px;flex-shrink:0;"><?php echo esc_html($opt_kode); ?></span>
-                                            <span style="font-size:12.5px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?php echo esc_html($opt_nama); ?></span>
-                                        </span>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-size:10.5px;color:#4B5563;">
-                                            <span style="background:#F3F4F6;padding:1px 6px;border-radius:4px;font-weight:600;"><?php echo esc_html($opt_jenj); ?> &middot; <?php echo $opt_sks; ?> SKS &middot; Sem <?php echo $opt_sem; ?></span>
-                                            <?php if ($opt_rps) : ?><span style="background:#DCFCE7;color:#166534;padding:1px 5px;border-radius:4px;font-weight:700;">RPS</span><?php endif; ?>
-                                        </span>
-                                    </label>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php else : ?>
-                            <p style="margin:0;font-size:12px;color:#6B7280;">Belum ada data mata kuliah terdaftar. Tambahkan melalui menu Manajemen Mata Kuliah.</p>
-                        <?php endif; ?>
                     </div>
 
                     <!-- Modal Actions -->
-                    <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:10px;border-top:1px solid #E5E7EB;">
-                        <button type="button" class="button" onclick="bkCloseEditModal()" style="padding:8px 18px;border-radius:8px;font-weight:600;font-size:13px;">Batal</button>
-                        <button type="submit" name="bk_save_single_dosen" class="button button-primary" style="background:#0D3B22;color:#F5B82E;border:none;font-size:13.5px;font-weight:700;padding:8px 24px;border-radius:8px;cursor:pointer;box-shadow:0 3px 10px rgba(13,59,34,0.2);">
-                            💾 Simpan Perubahan Data Dosen
-                        </button>
+                    <div class="ppb-sc-dialog-footer">
+                        <button type="button" class="ppb-sc-btn ppb-sc-btn-outline" onclick="bkCloseEditModal()">Batal</button>
+                        <button type="submit" name="bk_save_single_dosen" class="ppb-sc-btn ppb-sc-btn-primary">💾 Simpan Perubahan Data Dosen</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+    <script>
+    (function(){
+        var searchEl = document.getElementById('bk-dosen-admin-search');
+        if (searchEl) {
+            searchEl.addEventListener('input', function() {
+                var q = (searchEl.value || '').toLowerCase().trim();
+                document.querySelectorAll('#bk-dosen-tbody tr[data-slug]').forEach(function(tr) {
+                    var txt = (tr.textContent || '').toLowerCase() + ' ' + (tr.getAttribute('data-slug') || '');
+                    tr.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+                });
+            });
+        }
+        if (!window.ppbScActivateTab) {
+            document.addEventListener('click', function(e) {
+                var btn = e.target.closest('[data-sc-tab-trigger]');
+                if (!btn) return;
+                var root = btn.closest('[data-sc-tabs]');
+                if (!root) return;
+                var target = btn.getAttribute('data-sc-tab-trigger');
+                root.querySelectorAll('[data-sc-tab-trigger]').forEach(function(t) {
+                    if (t.closest('[data-sc-tabs]') !== root) return;
+                    t.classList.toggle('is-active', t.getAttribute('data-sc-tab-trigger') === target);
+                });
+                root.querySelectorAll('[data-sc-tab-panel]').forEach(function(p) {
+                    if (p.closest('[data-sc-tabs]') !== root) return;
+                    p.classList.toggle('is-active', p.getAttribute('data-sc-tab-panel') === target);
+                });
+            });
+        }
+    })();
+    </script>
 
     <!-- Interactive Reordering & Modal Scripts -->
     <script>
@@ -5013,6 +5038,15 @@ function bk_fip_render_sync_dosen_page() {
         document.getElementById('modal-title').innerText = 'Edit Data: ' + (d.nama_lengkap || d.slug);
 
         var modal = document.getElementById('bk-edit-modal-backdrop');
+        var tabRoot = document.getElementById('bk-dosen-modal-tabs');
+        if (tabRoot) {
+            if (window.ppbScActivateTab) {
+                window.ppbScActivateTab(tabRoot, 'identitas', false);
+            } else {
+                var idBtn = tabRoot.querySelector('[data-sc-tab-trigger="identitas"]');
+                if (idBtn) idBtn.click();
+            }
+        }
         modal.style.display = 'flex';
     }
 

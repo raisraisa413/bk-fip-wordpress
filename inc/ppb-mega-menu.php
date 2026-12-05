@@ -1115,264 +1115,315 @@ if (!function_exists('ppb_render_mega_menu_admin_page')) {
         $assigned_id = !empty($locations['primary-menu']) ? $locations['primary-menu'] : 0;
         $assigned_menu = $assigned_id ? wp_get_nav_menu_object($assigned_id) : null;
         $total_items = $assigned_id ? count((array)wp_get_nav_menu_items($assigned_id)) : 0;
+        $mm_force_tab = isset($_GET['ppb_spot_saved']) ? 'spotlight' : 'status';
+        $curr_spots   = ppb_get_mega_menu_spotlights();
+        $spot_labels  = ['profil' => 'Pilar 2 · Profil & Mutu', 'akademik' => 'Pilar 3 · Akademik', 'layanan' => 'Pilar 4 · Layanan & Warta'];
+        $preview_data = ppb_get_default_mega_menu_data();
         ?>
-        <div class="wrap" style="max-width:1160px;margin:20px auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;">
-            
+        <style id="ppb-megamenu-sc-fallback-css">
+            .ppb-mm-sc-wrap { --shadcn-primary:#0D3B22; --shadcn-primary-fg:#ffffff; --shadcn-card:#ffffff; --shadcn-foreground:#09090b; --shadcn-muted:#f4f4f5; --shadcn-muted-foreground:#71717a; --shadcn-border:#e4e4e7; --shadcn-input:#e4e4e7; --shadcn-radius:10px; --shadcn-radius-sm:6px; --shadcn-gold:#F5B82E; max-width:1180px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--shadcn-foreground); }
+            .ppb-mm-sc-wrap .ppb-sc-page-header { background:linear-gradient(135deg,#0D3B22 0%,#185333 100%); color:#fff; border-radius:14px; padding:24px 28px; margin-bottom:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+            .ppb-mm-sc-wrap .ppb-sc-page-kicker { display:inline-block; background:rgba(245,184,46,0.18); color:#F5B82E; border:1px solid rgba(245,184,46,0.4); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+            .ppb-mm-sc-wrap .ppb-sc-page-title { margin:0 0 6px; color:#fff; font-size:23px; font-weight:800; line-height:1.25; }
+            .ppb-mm-sc-wrap .ppb-sc-page-desc { margin:0; color:rgba(255,255,255,0.86); font-size:13.5px; line-height:1.55; max-width:740px; }
+            .ppb-mm-sc-wrap .ppb-sc-page-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+            .ppb-mm-sc-wrap .ppb-sc-tabs-list { display:inline-flex; flex-wrap:wrap; gap:4px; background:var(--shadcn-muted); border:1px solid var(--shadcn-border); padding:4px; border-radius:10px; margin-bottom:18px; }
+            .ppb-mm-sc-wrap .ppb-sc-tab-trigger { appearance:none; border:none; background:transparent; color:var(--shadcn-muted-foreground); font-size:13px; font-weight:600; padding:7px 14px; border-radius:6px; cursor:pointer; text-decoration:none; transition:all .15s ease; }
+            .ppb-mm-sc-wrap .ppb-sc-tab-trigger.is-active { background:var(--shadcn-card); color:var(--shadcn-foreground); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+            .ppb-mm-sc-wrap .ppb-sc-tab-panel { display:none; }
+            .ppb-mm-sc-wrap .ppb-sc-tab-panel.is-active { display:block; }
+            .ppb-mm-sc-wrap .ppb-sc-card { background:var(--shadcn-card); border:1px solid var(--shadcn-border); border-radius:var(--shadcn-radius); overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04); margin-bottom:18px; }
+            .ppb-mm-sc-wrap .ppb-sc-card-header { padding:18px 22px; border-bottom:1px solid var(--shadcn-border); display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; }
+            .ppb-mm-sc-wrap .ppb-sc-card-title { margin:0 0 4px; font-size:16px; font-weight:700; color:var(--shadcn-foreground); }
+            .ppb-mm-sc-wrap .ppb-sc-card-desc { margin:0; font-size:13px; color:var(--shadcn-muted-foreground); }
+            .ppb-mm-sc-wrap .ppb-sc-card-body { padding:20px 22px; }
+            .ppb-mm-sc-wrap .ppb-sc-card-footer { padding:14px 22px; border-top:1px solid var(--shadcn-border); background:var(--shadcn-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+            .ppb-mm-sc-wrap .ppb-sc-subcard { background:#fafafa; border:1px solid var(--shadcn-border); border-radius:8px; padding:16px; }
+            .ppb-mm-sc-wrap .ppb-sc-grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+            @media (max-width: 960px) { .ppb-mm-sc-wrap .ppb-sc-grid-3 { grid-template-columns:1fr; } }
+            .ppb-mm-sc-wrap .ppb-sc-stack { display:flex; flex-direction:column; gap:12px; }
+            .ppb-mm-sc-wrap .ppb-sc-field { display:flex; flex-direction:column; gap:5px; }
+            .ppb-mm-sc-wrap .ppb-sc-field-label { font-size:12px; font-weight:600; color:var(--shadcn-foreground); }
+            .ppb-mm-sc-wrap .ppb-sc-input, .ppb-mm-sc-wrap .ppb-sc-textarea { width:100%; border:1px solid var(--shadcn-input); border-radius:var(--shadcn-radius-sm); padding:7px 10px; font-size:13px; background:#fff; box-sizing:border-box; }
+            .ppb-mm-sc-wrap .ppb-sc-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:var(--shadcn-radius-sm); font-size:13px; font-weight:600; padding:8px 14px; cursor:pointer; text-decoration:none; border:1px solid transparent; line-height:1.2; }
+            .ppb-mm-sc-wrap .ppb-sc-btn-primary { background:#0D3B22; color:#fff; border-color:#0D3B22; }
+            .ppb-mm-sc-wrap .ppb-sc-btn-gold { background:#F5B82E; color:#0D3B22; border-color:#e5a925; font-weight:700; }
+            .ppb-mm-sc-wrap .ppb-sc-btn-outline { background:#fff; color:var(--shadcn-foreground); border-color:var(--shadcn-border); }
+            .ppb-mm-sc-wrap .ppb-sc-btn-ghost { background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.3); }
+            .ppb-mm-sc-wrap .ppb-sc-btn-danger { background:#fee2e2; color:#991b1b; border-color:#fecaca; }
+            .ppb-mm-sc-wrap .ppb-sc-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:var(--shadcn-muted); color:var(--shadcn-muted-foreground); }
+            .ppb-mm-sc-wrap .ppb-sc-badge-success { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; }
+            .ppb-mm-sc-wrap .ppb-sc-badge-warning { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#fef3c7; color:#92400e; }
+            .ppb-mm-sc-wrap .ppb-sc-table-wrap { border:1px solid var(--shadcn-border); border-radius:8px; overflow:hidden; }
+            .ppb-mm-sc-wrap .ppb-sc-muted { font-size:12px; color:var(--shadcn-muted-foreground); }
+        </style>
+        <div class="wrap ppb-sc-wrap ppb-mm-sc-wrap">
             <?php if (isset($_GET['ppb_synced'])) : ?>
-                <div class="notice notice-success is-dismissible" style="border-left-color:#0D3B22;padding:12px 16px;">
-                    <p style="font-size:14px;font-weight:700;color:#0D3B22;margin:0;">
-                        ✅ Berhasil! Struktur Mega Menu 4 Pilar Editorial Calm BK FIP telah dibuat dan dihubungkan ke lokasi 'Menu Utama (Navbar)'.
-                    </p>
-                    <p style="font-size:13px;color:#334155;margin:4px 0 0;">
-                        Anda dapat langsung mengatur urutan, mengubah judul label, atau menambahkan tautan baru di bawah ini.
-                    </p>
-                </div>
+                <div class="notice notice-success is-dismissible"><p><strong>✅ Berhasil! Struktur Mega Menu 4 Pilar Editorial Calm BK FIP telah dibuat dan dihubungkan ke lokasi 'Menu Utama (Navbar)'.</strong> Anda dapat langsung mengatur urutan, mengubah judul label, atau menambahkan tautan baru di editor menu.</p></div>
             <?php endif; ?>
 
             <?php if (isset($_GET['ppb_cleaned'])) : ?>
-                <div class="notice notice-success is-dismissible" style="border-left-color:#10b981;padding:12px 16px;">
-                    <p style="font-size:14px;font-weight:700;color:#065f46;margin:0;">
-                        🧹 Berhasil membersihkan <?php echo (int)$_GET['ppb_cleaned']; ?> menu demo lama yang tidak digunakan!
-                    </p>
-                    <p style="font-size:13px;color:#334155;margin:4px 0 0;">
-                        Daftar menu di WP-Admin sekarang bersih dan hanya menyisakan menu yang aktif digunakan untuk portal BK FIP.
-                    </p>
-                </div>
+                <div class="notice notice-success is-dismissible"><p><strong>🧹 Berhasil membersihkan <?php echo (int) $_GET['ppb_cleaned']; ?> menu demo lama yang tidak digunakan!</strong> Daftar menu di WP-Admin sekarang bersih.</p></div>
             <?php endif; ?>
-
-            <!-- Header Card -->
-            <div style="background:linear-gradient(135deg, #0D3B22 0%, #185333 100%);color:#ffffff;padding:30px 32px;border-radius:18px;margin-bottom:24px;box-shadow:0 10px 25px rgba(13,59,34,0.18);position:relative;overflow:hidden;">
-                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,184,46,0.18);border:1px solid rgba(245,184,46,0.4);color:#F5B82E;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:12px;">
-                    <span>🧭 Navigasi Modern PPB FIP UNM</span>
-                </div>
-                <h1 style="font-size:26px;font-weight:800;color:#ffffff;margin:0 0 8px;line-height:1.2;">
-                    Pusat Pengelolaan Mega Menu Navbar
-                </h1>
-                <p style="font-size:14px;color:rgba(255,255,255,0.85);margin:0;max-width:760px;line-height:1.6;">
-                    Navbar website telah mendukung tata letak <strong>Mega Menu Multi-Kolom</strong> dengan ikon, subtitle, badge sorotan (seperti <em>OBE 2025</em>, <em>LAMDIK Unggul</em>, <em>25 Dosen</em>), dan kartu spotlight aksi cepat. Semua tautan dapat dikelola secara fleksibel dari WP-Admin!
-                </p>
-            </div>
-
-            <!-- Status & Action Grid -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;margin-bottom:28px;">
-                
-                <!-- Status Lokasi Menu -->
-                <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;margin-bottom:8px;">
-                        Status Lokasi Menu Navbar
-                    </div>
-                    <?php if ($assigned_menu) : ?>
-                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-                            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#10b981;"></span>
-                            <strong style="font-size:17px;color:#0D3B22;"><?php echo esc_html($assigned_menu->name); ?></strong>
-                        </div>
-                        <p style="font-size:13px;color:#64748b;margin:0 0 16px;line-height:1.5;">
-                            Menu sedang <strong>Aktif</strong> dengan total <strong><?php echo esc_html($total_items); ?> item tautan</strong>. Perubahan yang Anda simpan di Menu Editor akan langsung tayang seketika.
-                        </p>
-                        <a href="<?php echo esc_url(admin_url('nav-menus.php?action=edit&menu=' . (int)$assigned_id)); ?>" class="button button-primary button-hero" style="background:#0D3B22;border-color:#0D3B22;box-shadow:none;text-shadow:none;font-weight:700;border-radius:8px;">
-                            ⚙️ Buka Editor Menu (Drag & Drop)
-                        </a>
-                    <?php else : ?>
-                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-                            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;"></span>
-                            <strong style="font-size:17px;color:#92400e;">Mode Fallback Standar Aktif</strong>
-                        </div>
-                        <p style="font-size:13px;color:#64748b;margin:0 0 16px;line-height:1.5;">
-                            Belum ada menu kustom yang ditautkan ke lokasi <em>Menu Utama (Navbar)</em>. Website saat ini otomatis menggunakan struktur mega menu 4 pilar bawaan tema.
-                        </p>
-                    <?php endif; ?>
-                </div>
-
-                <!-- 1-Click Sync Card -->
-                <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;margin-bottom:8px;">
-                        Sinkronisasi Cepat (1-Klik)
-                    </div>
-                    <strong style="display:block;font-size:17px;color:#0f172a;margin-bottom:10px;">
-                        Buat / Reset Struktur Menu Mega Menu
-                    </strong>
-                    <p style="font-size:13px;color:#64748b;margin:0 0 16px;line-height:1.5;">
-                        Ingin mengedit menu tapi belum ada di WP-Admin? Klik tombol di bawah untuk membuat seluruh 4 pilar navigasi utama (Beranda, Profil & Mutu, Akademik, Layanan & Warta), kolom submenu, ikon, dan badge secara otomatis ke database WordPress!
-                    </p>
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('Apakah Anda yakin ingin menyinkronkan seluruh menu standar ke Menu Utama WordPress? Item menu pada Menu Utama BK FIP akan disesuaikan.');">
-                        <?php wp_nonce_field('ppb_sync_mega_menu_nonce'); ?>
-                        <input type="hidden" name="action" value="ppb_sync_mega_menu" />
-                        <button type="submit" class="button button-secondary button-hero" style="background:#F5B82E;border-color:#e5a925;color:#0D3B22;font-weight:800;border-radius:8px;">
-                            ⚡ Buat / Sinkronkan Menu Standar ke WP-Admin
-                        </button>
-                    </form>
-                </div>
-
-                <!-- 1-Click Cleanup Card -->
-                <div style="background:#ffffff;border:1px solid #fecaca;border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#dc2626;margin-bottom:8px;">
-                        Pembersih Menu Demo (1-Klik)
-                    </div>
-                    <strong style="display:block;font-size:17px;color:#0f172a;margin-bottom:10px;">
-                        Hapus Menu Sampah / Tidak Digunakan
-                    </strong>
-                    <p style="font-size:13px;color:#64748b;margin:0 0 16px;line-height:1.5;">
-                        Ada menu lama seperti <em>Finance Menu</em>, <em>International Taxation Menu</em>, atau menu template lama? Bersihkan semua menu yang tidak aktif hanya dengan satu kali klik.
-                    </p>
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('Apakah Anda yakin ingin menghapus semua menu lama yang TIDAK terpakai? Menu aktif (Menu Utama) akan tetap aman.');">
-                        <?php wp_nonce_field('ppb_cleanup_unused_menus_nonce'); ?>
-                        <input type="hidden" name="action" value="ppb_cleanup_unused_menus" />
-                        <button type="submit" class="button button-secondary" style="background:#fee2e2;border-color:#fca5a5;color:#991b1b;font-weight:700;border-radius:8px;padding:8px 16px;">
-                            🗑️ Bersihkan Semua Menu Tak Terpakai
-                        </button>
-                    </form>
-                </div>
-
-            </div>
 
             <?php if (isset($_GET['ppb_spot_saved'])) : ?>
-                <div class="notice notice-success is-dismissible" style="border-left-color:#0D3B22;padding:12px 16px;margin-bottom:20px;">
-                    <p style="font-size:14px;font-weight:700;color:#0D3B22;margin:0;">
-                        <?php echo $_GET['ppb_spot_saved'] === 'reset' ? '🔄 Kartu Spotlight Mega Menu dikembalikan ke nilai bawaan.' : '✅ Kartu Spotlight Mega Menu berhasil disimpan!'; ?>
-                    </p>
-                </div>
+                <div class="notice notice-success is-dismissible"><p><strong><?php echo $_GET['ppb_spot_saved'] === 'reset' ? '🔄 Kartu Spotlight Mega Menu dikembalikan ke nilai bawaan.' : '✅ Kartu Spotlight Mega Menu berhasil disimpan!'; ?></strong></p></div>
             <?php endif; ?>
 
-            <!-- Editor Kartu Spotlight Samping Mega Menu (3 Pilar) -->
-            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;box-shadow:0 2px 8px rgba(0,0,0,0.03);margin-bottom:28px;">
-                <h3 style="font-size:18px;font-weight:800;color:#0D3B22;margin:0 0 6px;">
-                    🌟 Kartu Spotlight di Dalam Panel Mega Menu (3 Pilar Dropdown)
-                </h3>
-                <p style="font-size:13px;color:#64748b;margin:0 0 18px;">
-                    Setiap panel dropdown (<em>Profil &amp; Mutu</em>, <em>Akademik</em>, <em>Layanan &amp; Warta</em>) menampilkan kartu sorotan hijau-emas di sisi kanan. Ubah teks &amp; tautannya di bawah ini.
-                </p>
-                <?php $curr_spots = ppb_get_mega_menu_spotlights(); $spot_labels = ['profil' => 'Pilar 2 · Profil & Mutu', 'akademik' => 'Pilar 3 · Akademik', 'layanan' => 'Pilar 4 · Layanan & Warta']; ?>
-                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                    <?php wp_nonce_field('ppb_save_mega_spotlights_nonce'); ?>
-                    <input type="hidden" name="action" value="ppb_save_mega_spotlights" />
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:16px;margin-bottom:16px;">
-                        <?php foreach ($spot_labels as $sk => $slabel) : $sp = $curr_spots[$sk]; ?>
-                            <div style="background:#FAF8F5;border:1px solid #D4E3D8;border-radius:12px;padding:16px;">
-                                <div style="font-size:12px;font-weight:800;color:#0D3B22;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;"><?php echo esc_html($slabel); ?></div>
-                                <label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">Badge Atas</label>
-                                <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][badge]" value="<?php echo esc_attr($sp['badge']); ?>" style="width:100%;margin-bottom:8px;" />
-                                <label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">Judul Kartu</label>
-                                <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][title]" value="<?php echo esc_attr($sp['title']); ?>" style="width:100%;margin-bottom:8px;font-weight:700;" />
-                                <label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">Deskripsi Ringkas</label>
-                                <textarea name="ppb_spot[<?php echo esc_attr($sk); ?>][description]" rows="3" style="width:100%;margin-bottom:8px;"><?php echo esc_textarea($sp['description']); ?></textarea>
-                                <label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">Teks Tombol CTA</label>
-                                <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][action_text]" value="<?php echo esc_attr($sp['action_text']); ?>" style="width:100%;margin-bottom:8px;" />
-                                <label style="display:block;font-size:11.5px;font-weight:600;color:#334155;margin-bottom:4px;">URL Tujuan</label>
-                                <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][url]" value="<?php echo esc_attr($sp['url']); ?>" style="width:100%;" />
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <button type="submit" class="button button-primary" style="background:#0D3B22;border-color:#0D3B22;font-weight:700;border-radius:8px;padding:4px 18px;">💾 Simpan Kartu Spotlight Mega Menu</button>
-                    <button type="submit" name="ppb_reset_mega_spotlights" value="1" class="button" onclick="return confirm('Kembalikan ke-3 kartu spotlight mega menu ke nilai bawaan?');" style="margin-left:8px;">Reset ke Default</button>
-                </form>
-            </div>
-
-            <!-- Petunjuk Pengaturan Mega Menu -->
-            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;box-shadow:0 2px 8px rgba(0,0,0,0.03);margin-bottom:28px;">
-                <h3 style="font-size:18px;font-weight:800;color:#0D3B22;margin:0 0 16px;display:flex;align-items:center;gap:8px;">
-                    💡 Cara Mengatur Struktur Mega Menu di WP-Admin
-                </h3>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;">
-                    <div style="background:#FAF8F5;border:1px solid #E8F0EA;border-radius:10px;padding:16px;">
-                        <span style="font-size:12px;font-weight:800;color:#0D3B22;background:#E8F0EA;padding:2px 8px;border-radius:4px;">Langkah 1: Menu Induk</span>
-                        <h4 style="margin:10px 0 6px;font-size:14px;color:#0f172a;">Item Baris Teratas (Level 0)</h4>
-                        <p style="margin:0;font-size:12.5px;color:#475569;line-height:1.5;">
-                            Item yang berada di posisi paling kiri (tanpa indentasi) akan menjadi tombol utama di navbar atas (seperti <em>Profil</em>, <em>Akademik</em>, <em>Layanan</em>).
-                        </p>
-                    </div>
-
-                    <div style="background:#FAF8F5;border:1px solid #E8F0EA;border-radius:10px;padding:16px;">
-                        <span style="font-size:12px;font-weight:800;color:#0D3B22;background:#E8F0EA;padding:2px 8px;border-radius:4px;">Langkah 2: Kolom Submenu</span>
-                        <h4 style="margin:10px 0 6px;font-size:14px;color:#0f172a;">Kolom Heading (Level 1)</h4>
-                        <p style="margin:0;font-size:12.5px;color:#475569;line-height:1.5;">
-                            Geser item satu tingkat ke kanan di bawah menu induk. Jika item ini memiliki anak lagi di bawahnya, ia otomatis menjadi <strong>Judul Kolom</strong> dalam Mega Menu.
-                        </p>
-                    </div>
-
-                    <div style="background:#FAF8F5;border:1px solid #E8F0EA;border-radius:10px;padding:16px;">
-                        <span style="font-size:12px;font-weight:800;color:#0D3B22;background:#E8F0EA;padding:2px 8px;border-radius:4px;">Langkah 3: Tautan Link</span>
-                        <h4 style="margin:10px 0 6px;font-size:14px;color:#0f172a;">Link Item (Level 2)</h4>
-                        <p style="margin:0;font-size:12.5px;color:#475569;line-height:1.5;">
-                            Geser item dua tingkat ke kanan. Item ini akan menjadi tautan link yang tersusun rapi di dalam kolom lengkap dengan subtitle dan badge sorotan.
-                        </p>
-                    </div>
+            <div class="ppb-sc-page-header">
+                <div>
+                    <span class="ppb-sc-page-kicker">🧭 Navigasi Modern PPB FIP UNM</span>
+                    <h1 class="ppb-sc-page-title">Pusat Pengelolaan Mega Menu Navbar</h1>
+                    <p class="ppb-sc-page-desc">
+                        Navbar website mendukung tata letak <strong>Mega Menu Multi-Kolom</strong> dengan ikon, subtitle, badge sorotan (<em>OBE 2025</em>, <em>LAMDIK Unggul</em>, <em>25 Dosen</em>), dan kartu spotlight aksi cepat.
+                    </p>
+                </div>
+                <div class="ppb-sc-page-actions">
+                    <?php if ($assigned_menu) : ?>
+                        <a href="<?php echo esc_url(admin_url('nav-menus.php?action=edit&menu=' . (int) $assigned_id)); ?>" class="ppb-sc-btn ppb-sc-btn-gold">⚙️ Buka Editor Menu (Drag &amp; Drop)</a>
+                    <?php endif; ?>
+                    <a href="<?php echo esc_url(home_url('/')); ?>" target="_blank" class="ppb-sc-btn ppb-sc-btn-ghost">↗ Lihat Navbar Publik</a>
                 </div>
             </div>
 
-            <!-- Pratinjau Daftar Menu Standar -->
-            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-                <h3 style="font-size:18px;font-weight:800;color:#0D3B22;margin:0 0 16px;">
-                    📋 Pratinjau Struktur Menu Standar Jurusan PPB FIP
-                </h3>
-                <table class="widefat striped" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
-                    <thead>
-                        <tr style="background:#FAF8F5;">
-                            <th style="font-weight:700;color:#0D3B22;width:200px;">Menu Utama</th>
-                            <th style="font-weight:700;color:#0D3B22;width:120px;">Tipe</th>
-                            <th style="font-weight:700;color:#0D3B22;">Kolom &amp; Tautan Submenu</th>
-                            <th style="font-weight:700;color:#0D3B22;width:120px;">Badge Khusus</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php 
-                        $preview_data = ppb_get_default_mega_menu_data();
-                        foreach ($preview_data as $m) : 
-                        ?>
-                            <tr>
-                                <td>
-                                    <strong style="color:#0D3B22;font-size:14px;"><?php echo esc_html($m['title']); ?></strong>
-                                    <?php if (!empty($m['subtitle'])) : ?>
-                                        <div style="font-size:11.5px;color:#64748b;"><?php echo esc_html($m['subtitle']); ?></div>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <?php if (!empty($m['is_mega'])) : ?>
-                                        <span style="display:inline-block;background:#E8F0EA;color:#0D3B22;font-weight:700;font-size:11px;padding:2px 8px;border-radius:4px;">Mega Menu (<?php echo esc_html($m['mega_cols'] ?? 2); ?> Kolom)</span>
-                                    <?php else : ?>
-                                        <span style="display:inline-block;background:#f1f5f9;color:#475569;font-weight:600;font-size:11px;padding:2px 8px;border-radius:4px;">Tautan Langsung</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <?php if (!empty($m['sections'])) : ?>
-                                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:8px;">
-                                            <?php foreach ($m['sections'] as $sec) : ?>
-                                                <div style="background:#FAF8F5;border:1px solid #E8F0EA;border-radius:6px;padding:8px;">
-                                                    <div style="font-size:11px;font-weight:700;color:#185333;text-transform:uppercase;margin-bottom:4px;">
-                                                        📁 <?php echo esc_html($sec['heading']); ?>
-                                                    </div>
-                                                    <ul style="margin:0;padding-left:14px;font-size:12px;color:#334155;">
-                                                        <?php foreach ($sec['items'] as $item) : ?>
-                                                            <li>
-                                                                <?php echo esc_html($item['title']); ?>
-                                                                <?php if (!empty($item['badge'])) : ?>
-                                                                    <span style="background:rgba(245,184,46,0.2);color:#92400e;font-size:9.5px;padding:1px 4px;border-radius:3px;font-weight:700;"><?php echo esc_html($item['badge']); ?></span>
-                                                                <?php endif; ?>
-                                                            </li>
-                                                        <?php endforeach; ?>
-                                                    </ul>
-                                                </div>
-                                            <?php endforeach; ?>
-                                        </div>
-                                    <?php else : ?>
-                                        <span style="font-size:12px;color:#64748b;">(Tautan langsung ke <?php echo esc_html($m['url']); ?>)</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <?php if (!empty($m['badge'])) : ?>
-                                        <span style="background:#F5B82E;color:#0D3B22;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px;">
-                                            <?php echo esc_html($m['badge']); ?>
-                                        </span>
-                                    <?php else : ?>
-                                        <span style="color:#94a3b8;">-</span>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+            <div data-sc-tabs data-sc-persist="ppb_mega_menu_tab" data-sc-force-tab="<?php echo esc_attr($mm_force_tab); ?>">
+                <div class="ppb-sc-tabs-list" role="tablist">
+                    <button type="button" class="ppb-sc-tab-trigger<?php echo $mm_force_tab === 'status' ? ' is-active' : ''; ?>" data-sc-tab-trigger="status">🧭 Status &amp; Sinkronisasi</button>
+                    <button type="button" class="ppb-sc-tab-trigger<?php echo $mm_force_tab === 'spotlight' ? ' is-active' : ''; ?>" data-sc-tab-trigger="spotlight">🌟 Kartu Spotlight (<?php echo count($spot_labels); ?> Pilar)</button>
+                    <button type="button" class="ppb-sc-tab-trigger<?php echo $mm_force_tab === 'panduan' ? ' is-active' : ''; ?>" data-sc-tab-trigger="panduan">📋 Panduan &amp; Pratinjau</button>
+                </div>
 
+                <!-- TAB 1: STATUS & SINKRONISASI -->
+                <div class="ppb-sc-tab-panel<?php echo $mm_force_tab === 'status' ? ' is-active' : ''; ?>" data-sc-tab-panel="status">
+                    <div class="ppb-sc-grid-3">
+                        <div class="ppb-sc-card">
+                            <div class="ppb-sc-card-header">
+                                <div>
+                                    <span class="ppb-sc-badge">Status Lokasi Navbar</span>
+                                    <h3 class="ppb-sc-card-title" style="margin-top:8px;">
+                                        <?php echo $assigned_menu ? '🟢 ' . esc_html($assigned_menu->name) : '🟡 Mode Fallback Standar'; ?>
+                                    </h3>
+                                </div>
+                            </div>
+                            <div class="ppb-sc-card-body ppb-sc-stack">
+                                <?php if ($assigned_menu) : ?>
+                                    <p class="ppb-sc-card-desc">Menu sedang <strong>Aktif</strong> dengan total <strong><?php echo esc_html($total_items); ?> item tautan</strong>. Perubahan yang Anda simpan di Menu Editor langsung tayang seketika.</p>
+                                    <div>
+                                        <a href="<?php echo esc_url(admin_url('nav-menus.php?action=edit&menu=' . (int) $assigned_id)); ?>" class="ppb-sc-btn ppb-sc-btn-primary">⚙️ Buka Editor Menu (Drag &amp; Drop)</a>
+                                    </div>
+                                <?php else : ?>
+                                    <p class="ppb-sc-card-desc">Belum ada menu kustom ditautkan ke lokasi <em>Menu Utama (Navbar)</em>. Website otomatis menggunakan struktur mega menu 4 pilar bawaan tema.</p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <div class="ppb-sc-card">
+                            <div class="ppb-sc-card-header">
+                                <div>
+                                    <span class="ppb-sc-badge-warning">Sinkronisasi Cepat (1-Klik)</span>
+                                    <h3 class="ppb-sc-card-title" style="margin-top:8px;">Buat / Reset Struktur Mega Menu</h3>
+                                </div>
+                            </div>
+                            <div class="ppb-sc-card-body ppb-sc-stack">
+                                <p class="ppb-sc-card-desc">Membuat seluruh 4 pilar navigasi utama (Beranda, Profil &amp; Mutu, Akademik, Layanan &amp; Warta), kolom submenu, ikon, dan badge otomatis ke database WordPress.</p>
+                                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('Apakah Anda yakin ingin menyinkronkan seluruh menu standar ke Menu Utama WordPress? Item menu pada Menu Utama BK FIP akan disesuaikan.');">
+                                    <?php wp_nonce_field('ppb_sync_mega_menu_nonce'); ?>
+                                    <input type="hidden" name="action" value="ppb_sync_mega_menu" />
+                                    <button type="submit" class="ppb-sc-btn ppb-sc-btn-gold">⚡ Buat / Sinkronkan Menu Standar</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="ppb-sc-card">
+                            <div class="ppb-sc-card-header">
+                                <div>
+                                    <span class="ppb-sc-badge">Pembersih Menu Demo (1-Klik)</span>
+                                    <h3 class="ppb-sc-card-title" style="margin-top:8px;">Hapus Menu Sampah / Lama</h3>
+                                </div>
+                            </div>
+                            <div class="ppb-sc-card-body ppb-sc-stack">
+                                <p class="ppb-sc-card-desc">Ada menu lama seperti <em>Finance Menu</em> atau menu template tidak aktif? Bersihkan seluruh menu yang tidak terpakai dengan aman dalam 1 klik.</p>
+                                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('Apakah Anda yakin ingin menghapus semua menu lama yang TIDAK terpakai? Menu aktif (Menu Utama) akan tetap aman.');">
+                                    <?php wp_nonce_field('ppb_cleanup_unused_menus_nonce'); ?>
+                                    <input type="hidden" name="action" value="ppb_cleanup_unused_menus" />
+                                    <button type="submit" class="ppb-sc-btn ppb-sc-btn-danger">🗑️ Bersihkan Menu Tak Terpakai</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: KARTU SPOTLIGHT -->
+                <div class="ppb-sc-tab-panel<?php echo $mm_force_tab === 'spotlight' ? ' is-active' : ''; ?>" data-sc-tab-panel="spotlight">
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="ppb-sc-card">
+                        <?php wp_nonce_field('ppb_save_mega_spotlights_nonce'); ?>
+                        <input type="hidden" name="action" value="ppb_save_mega_spotlights" />
+                        <div class="ppb-sc-card-header">
+                            <div>
+                                <h2 class="ppb-sc-card-title">🌟 Kartu Spotlight di Dalam Panel Mega Menu (3 Pilar Dropdown)</h2>
+                                <p class="ppb-sc-card-desc">Setiap panel dropdown (<em>Profil &amp; Mutu</em>, <em>Akademik</em>, <em>Layanan &amp; Warta</em>) menampilkan kartu sorotan hijau-emas di sisi kanan.</p>
+                            </div>
+                        </div>
+                        <div class="ppb-sc-card-body">
+                            <div class="ppb-sc-grid-3">
+                                <?php foreach ($spot_labels as $sk => $slabel) : $sp = $curr_spots[$sk]; ?>
+                                    <div class="ppb-sc-subcard ppb-sc-stack">
+                                        <div><span class="ppb-sc-badge-success"><?php echo esc_html($slabel); ?></span></div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Badge Atas</label>
+                                            <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][badge]" value="<?php echo esc_attr($sp['badge']); ?>" class="ppb-sc-input" />
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Judul Kartu</label>
+                                            <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][title]" value="<?php echo esc_attr($sp['title']); ?>" class="ppb-sc-input" style="font-weight:700;" />
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Deskripsi Ringkas</label>
+                                            <textarea name="ppb_spot[<?php echo esc_attr($sk); ?>][description]" rows="3" class="ppb-sc-textarea"><?php echo esc_textarea($sp['description']); ?></textarea>
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">Teks Tombol CTA</label>
+                                            <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][action_text]" value="<?php echo esc_attr($sp['action_text']); ?>" class="ppb-sc-input" />
+                                        </div>
+                                        <div class="ppb-sc-field">
+                                            <label class="ppb-sc-field-label">URL Tujuan</label>
+                                            <input type="text" name="ppb_spot[<?php echo esc_attr($sk); ?>][url]" value="<?php echo esc_attr($sp['url']); ?>" class="ppb-sc-input" />
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <div class="ppb-sc-card-footer">
+                            <button type="submit" name="ppb_reset_mega_spotlights" value="1" class="ppb-sc-btn ppb-sc-btn-outline" onclick="return confirm('Kembalikan ke-3 kartu spotlight mega menu ke nilai bawaan?');">↺ Reset ke Default</button>
+                            <button type="submit" class="ppb-sc-btn ppb-sc-btn-primary">💾 Simpan Kartu Spotlight Mega Menu</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB 3: PANDUAN & PRATINJAU -->
+                <div class="ppb-sc-tab-panel<?php echo $mm_force_tab === 'panduan' ? ' is-active' : ''; ?>" data-sc-tab-panel="panduan">
+                    <div class="ppb-sc-card">
+                        <div class="ppb-sc-card-header">
+                            <div>
+                                <h2 class="ppb-sc-card-title">💡 Cara Mengatur Struktur Mega Menu di WP-Admin</h2>
+                                <p class="ppb-sc-card-desc">Gunakan indentasi drag &amp; drop di halaman <em>Tampilan &rarr; Menu</em> untuk memetakan hirarki pilar navbar.</p>
+                            </div>
+                        </div>
+                        <div class="ppb-sc-card-body">
+                            <div class="ppb-sc-grid-3">
+                                <div class="ppb-sc-subcard">
+                                    <span class="ppb-sc-badge-success">Langkah 1: Menu Induk</span>
+                                    <h4 style="margin:10px 0 6px;font-size:14px;">Item Baris Teratas (Level 0)</h4>
+                                    <p class="ppb-sc-muted" style="margin:0;line-height:1.5;">Item di posisi paling kiri (tanpa indentasi) menjadi tombol utama di navbar atas (<em>Profil</em>, <em>Akademik</em>, <em>Layanan</em>).</p>
+                                </div>
+                                <div class="ppb-sc-subcard">
+                                    <span class="ppb-sc-badge-success">Langkah 2: Kolom Submenu</span>
+                                    <h4 style="margin:10px 0 6px;font-size:14px;">Kolom Heading (Level 1)</h4>
+                                    <p class="ppb-sc-muted" style="margin:0;line-height:1.5;">Geser item 1 tingkat ke kanan di bawah menu induk. Jika memiliki anak lagi di bawahnya, ia otomatis menjadi <strong>Judul Kolom</strong>.</p>
+                                </div>
+                                <div class="ppb-sc-subcard">
+                                    <span class="ppb-sc-badge-success">Langkah 3: Tautan Link</span>
+                                    <h4 style="margin:10px 0 6px;font-size:14px;">Link Item (Level 2)</h4>
+                                    <p class="ppb-sc-muted" style="margin:0;line-height:1.5;">Geser item 2 tingkat ke kanan untuk menjadi tautan link rapi di dalam kolom lengkap dengan subtitle dan badge sorotan.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ppb-sc-card">
+                        <div class="ppb-sc-card-header">
+                            <div>
+                                <h2 class="ppb-sc-card-title">📋 Pratinjau Struktur Menu Standar Jurusan PPB FIP</h2>
+                                <p class="ppb-sc-card-desc">Referensi pemetaan menu bawaan ketika tombol sinkronisasi dijalankan.</p>
+                            </div>
+                        </div>
+                        <div class="ppb-sc-card-body">
+                            <div class="ppb-sc-table-wrap">
+                                <table class="widefat striped" style="border:none;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:200px;">Menu Utama</th>
+                                            <th style="width:130px;">Tipe</th>
+                                            <th>Kolom &amp; Tautan Submenu</th>
+                                            <th style="width:120px;">Badge Khusus</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($preview_data as $m) : ?>
+                                            <tr>
+                                                <td>
+                                                    <strong style="color:var(--shadcn-primary);font-size:13.5px;"><?php echo esc_html($m['title']); ?></strong>
+                                                    <?php if (!empty($m['subtitle'])) : ?>
+                                                        <div class="ppb-sc-muted"><?php echo esc_html($m['subtitle']); ?></div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($m['is_mega'])) : ?>
+                                                        <span class="ppb-sc-badge-success">Mega Menu (<?php echo esc_html($m['mega_cols'] ?? 2); ?> Kolom)</span>
+                                                    <?php else : ?>
+                                                        <span class="ppb-sc-badge">Tautan Langsung</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($m['sections'])) : ?>
+                                                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:8px;">
+                                                            <?php foreach ($m['sections'] as $sec) : ?>
+                                                                <div class="ppb-sc-subcard" style="padding:8px 10px;">
+                                                                    <div style="font-size:11px;font-weight:700;color:var(--shadcn-primary);text-transform:uppercase;margin-bottom:4px;">📁 <?php echo esc_html($sec['heading']); ?></div>
+                                                                    <ul style="margin:0;padding-left:14px;font-size:12px;">
+                                                                        <?php foreach ($sec['items'] as $item) : ?>
+                                                                            <li>
+                                                                                <?php echo esc_html($item['title']); ?>
+                                                                                <?php if (!empty($item['badge'])) : ?>
+                                                                                    <span class="ppb-sc-badge-warning" style="font-size:9.5px;padding:1px 5px;"><?php echo esc_html($item['badge']); ?></span>
+                                                                                <?php endif; ?>
+                                                                            </li>
+                                                                        <?php endforeach; ?>
+                                                                    </ul>
+                                                                </div>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                    <?php else : ?>
+                                                        <span class="ppb-sc-muted">(Tautan langsung ke <?php echo esc_html($m['url']); ?>)</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($m['badge'])) : ?>
+                                                        <span class="ppb-sc-badge-warning"><?php echo esc_html($m['badge']); ?></span>
+                                                    <?php else : ?>
+                                                        <span class="ppb-sc-muted">-</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+        <script>
+        (function(){
+            if (window.ppbScActivateTab) return;
+            document.addEventListener('click', function(e){
+                var btn = e.target.closest('[data-sc-tab-trigger]');
+                if (!btn) return;
+                var root = btn.closest('[data-sc-tabs]');
+                if (!root) return;
+                var target = btn.getAttribute('data-sc-tab-trigger');
+                root.querySelectorAll('[data-sc-tab-trigger]').forEach(function(t){
+                    if (t.closest('[data-sc-tabs]') !== root) return;
+                    t.classList.toggle('is-active', t.getAttribute('data-sc-tab-trigger') === target);
+                });
+                root.querySelectorAll('[data-sc-tab-panel]').forEach(function(p){
+                    if (p.closest('[data-sc-tabs]') !== root) return;
+                    p.classList.toggle('is-active', p.getAttribute('data-sc-tab-panel') === target);
+                });
+            });
+        })();
+        </script>
         <?php
     }
 }
@@ -1386,26 +1437,26 @@ add_action('admin_notices', function() {
         $locations = get_nav_menu_locations();
         $assigned_id = !empty($locations['primary-menu']) ? $locations['primary-menu'] : 0;
         ?>
-        <div class="notice notice-info" style="border-left-color:#0D3B22;padding:12px 16px;">
+        <div class="notice notice-info" style="border-left:4px solid var(--shadcn-primary, #0D3B22);padding:12px 16px;border-radius:var(--shadcn-radius-sm, 6px);">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
                 <div>
-                    <strong style="color:#0D3B22;font-size:13.5px;">🧭 Dukungan Mega Menu PPB FIP UNM Aktif</strong>
-                    <p style="margin:3px 0 0;font-size:12.5px;color:#475569;">
+                    <strong style="color:var(--shadcn-primary, #0D3B22);font-size:13.5px;">🧭 Dukungan Mega Menu PPB FIP UNM Aktif</strong>
+                    <p style="margin:3px 0 0;font-size:12.5px;color:var(--shadcn-muted-foreground, #475569);">
                         Susun item Level 1 sebagai Judul Kolom dan Level 2 sebagai Link di dalamnya. Anda juga dapat menambahkan <strong>Teks Badge</strong> dan <strong>Subtitle</strong> di setiap kartu menu di bawah.
                         <?php if (!$assigned_id) : ?>
-                            <br /><span style="color:#d97706;font-weight:600;">⚠️ Lokasi 'Menu Utama (Navbar)' belum dipilih. Silakan buat atau sinkronkan menu standar.</span>
+                            <br /><span style="color:var(--shadcn-warning, #d97706);font-weight:600;">⚠️ Lokasi 'Menu Utama (Navbar)' belum dipilih. Silakan buat atau sinkronkan menu standar.</span>
                         <?php endif; ?>
                     </p>
                 </div>
-                <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline-block;" onsubmit="return confirm('Buat atau perbarui Menu Utama BK FIP dengan struktur 4 pilar standar sekarang?');">
                         <?php wp_nonce_field('ppb_sync_mega_menu_nonce'); ?>
                         <input type="hidden" name="action" value="ppb_sync_mega_menu" />
-                        <button type="submit" class="button" style="background:#0D3B22;color:#ffffff;border-color:#0D3B22;font-weight:700;">
+                        <button type="submit" class="button button-primary" style="background:var(--shadcn-primary, #0D3B22);color:#ffffff;border-color:var(--shadcn-primary, #0D3B22);font-weight:600;">
                             ⚡ Sinkronkan Menu Standar Mega Menu
                         </button>
                     </form>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mega-menu-manager')); ?>" class="button" style="margin-left:6px;">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=ppb-mega-menu-manager')); ?>" class="button">
                         Bantuan &amp; Panduan
                     </a>
                 </div>
