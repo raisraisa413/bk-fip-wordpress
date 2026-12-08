@@ -328,7 +328,9 @@ if (!function_exists('bk_fip_get_search_index')) {
         if (function_exists('ppb_get_elibrary_items')) {
             foreach ((array) ppb_get_elibrary_items() as $it) {
                 if (empty($it['title'])) continue;
-                $add('E-Library', $it['title'], trim(($it['code'] ?? '') . ' · ' . ($it['author'] ?? ''), ' ·'), home_url('/e-library/') . '#' . rawurlencode($it['code'] ?? ''));
+                $item_url = function_exists('ppb_get_elibrary_item_url') ? ppb_get_elibrary_item_url($it) : home_url('/e-library/');
+                $sub_txt  = trim(($it['kode'] ?? '') . ' · ' . ($it['cat_label'] ?? '') . ' · ' . ($it['authors'] ?? ''), ' ·');
+                $add('E-Library', $it['title'], $sub_txt, $item_url);
             }
         }
 
@@ -360,6 +362,7 @@ if (!function_exists('bk_fip_get_search_index')) {
     $bk_flush_search_index = function () { delete_transient('bk_search_index_v3'); };
     add_action('save_post', $bk_flush_search_index);
     add_action('update_option_ppb_elibrary_items', $bk_flush_search_index);
+    add_action('ppb_elibrary_items_changed', $bk_flush_search_index);
     add_action('update_option_bk_sipadu_url', $bk_flush_search_index);
 }
 
@@ -1890,9 +1893,53 @@ add_filter('template_include', function($template) {
             }
         }
 
-        // 3. E-LIBRARY REPOSITORY ROUTING (/e-library/, /elibrary/, /layanan/e-library/, /layanan/elibrary/)
-        if ($path === 'e-library' || $path === 'elibrary' || $path === 'layanan/e-library' || $path === 'layanan/elibrary') {
-            global $wp_query;
+        // 3. E-LIBRARY REPOSITORY ROUTING (/e-library/, /e-library/{slug}/, /elibrary/, /layanan/e-library/)
+        $elib_req_path = parse_url($req_uri, PHP_URL_PATH) ?: '';
+        $elib_home_path = parse_url(home_url(), PHP_URL_PATH) ?: '';
+        if (!empty($elib_home_path) && $elib_home_path !== '/' && strpos($elib_req_path, $elib_home_path) === 0) {
+            $elib_req_path = substr($elib_req_path, strlen($elib_home_path));
+        }
+        $elib_path = trim($elib_req_path, '/');
+
+        $elib_single_slug = '';
+        if (!empty($_GET['elib'])) {
+            $elib_single_slug = sanitize_text_field(wp_unslash($_GET['elib']));
+        } elseif (preg_match('#^(?:layanan/)?(?:e-library|elibrary)/([^/]+)$#i', $elib_path, $elib_m)) {
+            $elib_single_slug = (string) $elib_m[1];
+        }
+
+        if ($elib_single_slug !== '') {
+            global $wp_query, $current_elibrary_item, $current_elibrary_not_found;
+            $item = function_exists('ppb_get_elibrary_item_by_slug') ? ppb_get_elibrary_item_by_slug($elib_single_slug) : null;
+            if (!empty($item)) {
+                $current_elibrary_item      = $item;
+                $current_elibrary_not_found = '';
+                $wp_query->is_404           = false;
+                $wp_query->is_page          = false;
+                $wp_query->is_single        = true;
+                $wp_query->is_singular      = true;
+                $wp_query->is_home          = false;
+                $wp_query->is_archive       = false;
+                $wp_query->is_post_type_archive = false;
+                status_header(200);
+            } else {
+                $current_elibrary_item      = null;
+                $current_elibrary_not_found = $elib_single_slug;
+                $wp_query->is_404           = true;
+                $wp_query->is_singular      = false;
+                $wp_query->is_home          = false;
+                status_header(404);
+            }
+
+            $single_elib_tpl = get_template_directory() . '/single-elibrary.php';
+            if (file_exists($single_elib_tpl)) {
+                return $single_elib_tpl;
+            }
+        }
+
+        if ($elib_path === 'e-library' || $elib_path === 'elibrary' || $elib_path === 'layanan/e-library' || $elib_path === 'layanan/elibrary') {
+            global $wp_query, $bk_is_elibrary_catalog;
+            $bk_is_elibrary_catalog = true;
             $wp_query->is_404 = false;
             $wp_query->is_page = true;
             $wp_query->is_singular = true;
@@ -2343,16 +2390,57 @@ add_filter('template_include', function($template) {
     return $template;
 });
 
-// Set document title for Single Dosen Profile & Dosen Roster Directory
+// Prevent WordPress from redirecting virtual E-Library detail URLs
+add_filter('redirect_canonical', function($redirect_url, $requested_url) {
+    $req_path = parse_url((string) $requested_url, PHP_URL_PATH) ?: '';
+    if (preg_match('#/(?:layanan/)?(?:e-library|elibrary)/[^/]+#i', $req_path)) {
+        return false;
+    }
+    return $redirect_url;
+}, 10, 2);
+
+// Set document title for Single Dosen Profile, Dosen Roster Directory, and E-Library
 add_filter('document_title_parts', function($title_parts) {
-    global $current_dosen;
+    global $current_dosen, $current_elibrary_item, $bk_is_elibrary_catalog;
     if (!empty($current_dosen) && is_array($current_dosen) && !empty($current_dosen['nama_lengkap'])) {
         $title_parts['title'] = $current_dosen['nama_lengkap'] . ' - Profil & Rekam Jejak Dosen';
     } elseif (function_exists('bk_fip_is_dosen_roster_page') && bk_fip_is_dosen_roster_page()) {
         $title_parts['title'] = 'Direktori Dosen & Kepakaran';
+    } elseif (!empty($current_elibrary_item) && is_array($current_elibrary_item) && !empty($current_elibrary_item['title'])) {
+        $title_parts['title'] = $current_elibrary_item['title'] . ' — E-Library Prodi BK';
+    } elseif (!empty($bk_is_elibrary_catalog)) {
+        $title_parts['title'] = 'E-Library & Repositori Digital Prodi BK';
     }
     return $title_parts;
 }, 99);
+
+// OpenGraph & Canonical tags for E-Library Detail Pages (for rich WhatsApp / social previews)
+add_action('wp_head', function() {
+    global $current_elibrary_item;
+    if (empty($current_elibrary_item) || !is_array($current_elibrary_item)) {
+        return;
+    }
+    $title = (string) ($current_elibrary_item['title'] ?? 'E-Library Prodi BK FIP UNM');
+    $desc  = trim((string) ($current_elibrary_item['summary'] ?? ''));
+    if ($desc === '' && !empty($current_elibrary_item['content'])) {
+        $desc = wp_trim_words(wp_strip_all_tags((string) $current_elibrary_item['content']), 28);
+    }
+    $url   = (string) ($current_elibrary_item['url'] ?? home_url('/e-library/'));
+    $img   = (string) ($current_elibrary_item['thumb_url'] ?? '');
+    ?>
+    <link rel="canonical" href="<?php echo esc_url($url); ?>" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="<?php echo esc_attr($title); ?>" />
+    <?php if ($desc !== '') : ?>
+        <meta name="description" content="<?php echo esc_attr($desc); ?>" />
+        <meta property="og:description" content="<?php echo esc_attr($desc); ?>" />
+    <?php endif; ?>
+    <meta property="og:url" content="<?php echo esc_url($url); ?>" />
+    <?php if ($img !== '') : ?>
+        <meta property="og:image" content="<?php echo esc_url($img); ?>" />
+    <?php endif; ?>
+    <?php
+}, 5);
 
 /**
  * --------------------------------------------------------------------------
