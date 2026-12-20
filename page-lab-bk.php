@@ -675,12 +675,12 @@ $page_title = $cur_bidang
                 <p style="font-size:13px;color:rgba(255,255,255,0.86);margin:0 0 14px;">
                     Semua cerita, hasil asesmen, dan konsultasi dilindungi kode etik kerahasiaan konselor. Didampingi langsung oleh 5 Dosen Koordinator bidang dan tim asisten terlatih.
                 </p>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
-                    <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:10px;">
+                <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;font-size:12px;">
+                    <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:10px;min-width:0;">
                         <strong style="color:var(--lab-gold);display:block;">5 Bidang Aktif</strong>
                         <span>Satu Portal Terpadu</span>
                     </div>
-                    <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:10px;">
+                    <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:10px;min-width:0;">
                         <strong style="color:var(--lab-gold);display:block;">Senin – Jumat</strong>
                         <span>08.00 – 16.00 WITA</span>
                     </div>
@@ -1459,12 +1459,12 @@ $page_title = $cur_bidang
                 <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Nama Lengkap *</label>
                 <input type="text" name="nama" required placeholder="Masukkan nama lengkap" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:9px;font-size:13.5px;">
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-                <div>
+            <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px;margin-bottom:10px;">
+                <div style="min-width:0;">
                     <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">NIM / Status *</label>
                     <input type="text" name="nim" required placeholder="Contoh: 23040450..." style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:9px;font-size:13.5px;">
                 </div>
-                <div>
+                <div style="min-width:0;">
                     <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">No. HP / Email *</label>
                     <input type="text" name="kontak" required placeholder="08xxxx / email" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E1;border-radius:9px;font-size:13.5px;">
                 </div>
