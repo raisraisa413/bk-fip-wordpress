@@ -3678,6 +3678,34 @@ body.front-page main {
 }
 
 /* E-Library Styles */
+.bk-elib-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.bk-elib-nav-row .bk-tabs {
+  border-bottom: none;
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bk-elib-nav-row-compact {
+  justify-content: flex-end;
+  border-bottom: none;
+  margin-bottom: 16px;
+}
+
+.bk-elib-jurnal-btn {
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
 .bk-elib-links {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3854,6 +3882,9 @@ body.front-page main {
 @media (max-width: 820px) {
   .bk-elib-links {
     grid-template-columns: 1fr;
+  }
+  .bk-elib-jurnal-btn {
+    margin-bottom: 12px;
   }
 }
 
