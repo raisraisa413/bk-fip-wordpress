@@ -3755,8 +3755,6 @@ window.BK_DOSEN_DOSSIER = <?php echo $dossier_json; ?>;
             }
         });
         grid.querySelectorAll(".bk-avatar img").forEach(function(im) {
-            var s = im.getAttribute("src") || "";
-            if (bp && s.indexOf("/wp-content/") === 0) im.src = assetUrl(s);
             if (!im.dataset.bkErrBound) {
                 im.dataset.bkErrBound = "1";
                 im.addEventListener("error", function() {
