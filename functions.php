@@ -226,7 +226,7 @@ if (!function_exists('bk_fip_get_homepage_config')) {
             'top_strip_badge'   => get_option('bk_top_strip_badge', $d['top_strip_badge']),
             'top_strip_text'    => get_option('bk_top_strip_text', $d['top_strip_text']),
             'portal_auth_url'   => get_option('bk_portal_auth_url', $d['portal_auth_url']),
-            'sipadu_url'        => get_option('bk_sipadu_url', $d['sipadu_url']),
+            'sipadu_url'        => function_exists('ppb_get_active_sipadu_url') ? ppb_get_active_sipadu_url() : get_option('bk_sipadu_url', $d['sipadu_url']),
             'kajur_nama'        => get_option('bk_kajur_nama', $d['kajur_nama']),
             'kajur_jabatan'     => get_option('bk_kajur_jabatan', $d['kajur_jabatan']),
             'kajur_quote'       => get_option('bk_kajur_quote', $d['kajur_quote']),
@@ -347,7 +347,7 @@ if (!function_exists('bk_fip_get_search_index')) {
         // 5. Lab BK
         $add('Lab BK', 'Peminjaman Alat Tes Psikologi', 'IST, CFIT, RMIB, SDS', home_url('/lab-bk/'));
         $add('Lab BK', 'Reservasi Bilik Mikrokonseling', '4 bilik one-way mirror', home_url('/lab-bk/'));
-        $add('Layanan', 'Portal SIPADU Daring', 'Pengajuan surat & SK bimbingan', get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu'));
+        $add('Layanan', 'Portal SIPADU Daring', 'Pendaftaran Ujian Proposal & Hasil', function_exists('ppb_get_active_sipadu_url') ? ppb_get_active_sipadu_url() : get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu'));
 
         // 6. Recent posts
         $recent = get_posts(array('numberposts' => 12, 'post_status' => 'publish', 'post_type' => array('post', 'berita'), 'suppress_filters' => false));
