@@ -231,7 +231,7 @@ if (!function_exists('ppb_nav_is_active')) {
             return true;
         }
         if ($m_path === 'profil') {
-            return (strpos($current_path, 'profil') === 0 || strpos($current_path, 'akreditasi') === 0 || in_array($current_path, array('sejarah', 'visi-misi', 'visi-keilmuan', 'struktur', 'kerjasama-tridharma', 'dosen', 'buku-dosen', 'kepakaran-dosen', 'sarana-prasarana', 'roadmap', 'dokumen', 'akreditasi', 'upm', 'sertifikat'), true) || (function_exists('is_singular') && is_singular('dosen')));
+            return (strpos($current_path, 'profil') === 0 || strpos($current_path, 'akreditasi') === 0 || in_array($current_path, array('sejarah', 'visi-keilmuan', 'struktur', 'kerjasama-tridharma', 'dosen', 'buku-dosen', 'kepakaran-dosen', 'sarana-prasarana', 'roadmap', 'dokumen', 'akreditasi', 'upm', 'sertifikat'), true) || (function_exists('is_singular') && is_singular('dosen')));
         }
         if ($m_path === 'akademik') {
             return (strpos($current_path, 'akademik') === 0 || strpos($current_path, 'mis-pnbp') === 0 || in_array($current_path, array('kurikulum', 'rps-sap', 'panduan', 'jadwal-ujian', 'statistik', 'mis-pnbp', 'jurnal-bk'), true));

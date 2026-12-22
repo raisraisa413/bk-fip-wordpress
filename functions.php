@@ -200,7 +200,7 @@ if (!function_exists('bk_fip_get_homepage_defaults')) {
             'portal_cards' => array(
                 array('code' => 'P-01', 'title' => 'Kurikulum OBE 2025', 'desc' => 'Struktur S1, S2 & S3, RPS 16 pertemuan, CPL & SDGs.', 'url' => '/akademik/kurikulum/', 'icon' => 'layers'),
                 array('code' => 'P-02', 'title' => 'Persuratan F-01..F-06', 'desc' => 'Template DOCX resmi pengajuan judul, bimbingan & sidang.', 'url' => '/layanan/persuratan/', 'icon' => 'file-text'),
-                array('code' => 'P-03', 'title' => 'Laboratorium BK', 'desc' => '4 bilik one-way mirror, alat tes IST/CFIT & studio.', 'url' => '/laboratorium/', 'icon' => 'flask-conical'),
+                array('code' => 'P-03', 'title' => 'Laboratorium BK', 'desc' => '4 bilik one-way mirror, alat tes IST/CFIT & studio.', 'url' => '/lab-bk/', 'icon' => 'flask-conical'),
                 array('code' => 'P-04', 'title' => 'E-Library & Modul', 'desc' => 'Modul praktikum, buku ajar & repositori artikel.', 'url' => '/e-library/', 'icon' => 'library'),
                 array('code' => 'P-05', 'title' => 'Direktori Dosen PPB', 'desc' => 'Guru Besar, Doktor, kepakaran & profil SINTA.', 'url' => '/profil/dosen/', 'icon' => 'users'),
                 array('code' => 'P-06', 'title' => 'Akreditasi LAMDIK', 'desc' => 'Borang 9 Kriteria S1, S2 & S3 serta Renstra Jurusan.', 'url' => '/akreditasi/', 'icon' => 'award'),
@@ -295,7 +295,8 @@ if (!function_exists('bk_fip_get_search_index')) {
         $pages = array(
             array('Jurusan PPB — Profil & Tata Kelola', 'Payung Jurusan, Visi Keilmuan & Struktur Pimpinan', '/profil/'),
             array('Direktori Dosen PPB', 'Daftar lengkap dosen S1, S2 & S3, Guru Besar & Doktor', '/profil/dosen/'),
-            array('Akreditasi LAMDIK (S1, S2 & S3)', 'Portal 9 Kriteria, LED, LKPS & Dokumen Mutu', '/akreditasi/'),
+            array('Akreditasi LAMDIK (S1, S2 & S3)', 'Portal 9 Kriteria, LED 3.0, DKPS 3.0 & Dokumen Mutu', '/akreditasi/'),
+            array('Arsip SK Akreditasi Lama (CPNS / PPPK)', 'Riwayat sertifikat & SK akreditasi BAN-PT/LAMDIK untuk alumni', '/akreditasi/sertifikat/#arsip-sk'),
             array('Akreditasi S1 Bimbingan & Konseling', 'Borang 9 Kriteria & SK Unggul LAMDIK S1', '/akreditasi/s1/'),
             array('Akreditasi S2 Bimbingan & Konseling', 'Borang 9 Kriteria & SK Unggul LAMDIK S2', '/akreditasi/s2/'),
             array('Akreditasi S3 Ilmu Pendidikan (BK)', 'Borang 9 Kriteria & SK LAMDIK S3', '/akreditasi/s3/'),
@@ -306,7 +307,7 @@ if (!function_exists('bk_fip_get_search_index')) {
             array('Jadwal Seminar & Ujian', 'Proposal, hasil, skripsi, tesis & disertasi', '/akademik/jadwal-ujian/'),
             array('Riset & Jurnal JKBK', 'Hibah PNBP, PkM & publikasi', '/mis-pnbp/'),
             array('Layanan Persuratan & SOP', 'Template F-01..F-06 & alur layanan per jenjang', '/layanan/persuratan/'),
-            array('Laboratorium BK', 'Bilik mikrokonseling & alat tes', '/laboratorium/'),
+            array('Laboratorium BK', 'Bilik mikrokonseling & alat tes', '/lab-bk/'),
             array('E-Library & Repositori', 'Modul, buku ajar & artikel', '/e-library/'),
             array('Berita & Pengumuman', 'Warta jurusan terbaru', '/berita/'),
         );
@@ -344,8 +345,8 @@ if (!function_exists('bk_fip_get_search_index')) {
         }
 
         // 5. Lab BK
-        $add('Lab BK', 'Peminjaman Alat Tes Psikologi', 'IST, CFIT, RMIB, SDS', home_url('/laboratorium/'));
-        $add('Lab BK', 'Reservasi Bilik Mikrokonseling', '4 bilik one-way mirror', home_url('/laboratorium/'));
+        $add('Lab BK', 'Peminjaman Alat Tes Psikologi', 'IST, CFIT, RMIB, SDS', home_url('/lab-bk/'));
+        $add('Lab BK', 'Reservasi Bilik Mikrokonseling', '4 bilik one-way mirror', home_url('/lab-bk/'));
         $add('Layanan', 'Portal SIPADU Daring', 'Pengajuan surat & SK bimbingan', get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu'));
 
         // 6. Recent posts
@@ -1952,6 +1953,12 @@ add_filter('template_include', function($template) {
             if (file_exists($elib_tpl)) {
                 return $elib_tpl;
             }
+        }
+
+        // 3a. REDIRECT /profil/visi-misi & /visi-misi -> /profil/visi-keilmuan/ (IAPSK 3.0)
+        if ($path === 'profil/visi-misi' || $path === 'visi-misi') {
+            wp_safe_redirect(home_url('/profil/visi-keilmuan/'), 301);
+            exit;
         }
 
         // 3b. MICROSITE PORTAL KHUSUS LABORATORIUM BK (/lab-bk/*) + REDIRECT /laboratorium* -> /lab-bk/*

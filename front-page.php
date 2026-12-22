@@ -68,7 +68,7 @@ $admisi_kicker     = $cfg['admisi_kicker'] ?? 'Admisi UNM & BK-Connect';
 $admisi_title      = $cfg['admisi_title'] ?? 'Penerimaan Mahasiswa Baru & Portal Akademik';
 $admisi_desc       = $cfg['admisi_desc'] ?? 'Jalur SNBP, SNBT, Ujian Mandiri (S1), serta Pascasarjana S2 & S3 Bimbingan dan Konseling — terhubung ke SIPADU & Asesmen BK-Connect.';
 $admisi_btn1_label = $cfg['admisi_btn1_label'] ?? 'Pelajari Profil Prodi →';
-$admisi_btn1_url   = $cfg['admisi_btn1_url'] ?? home_url('/profil/visi-misi/');
+$admisi_btn1_url   = $cfg['admisi_btn1_url'] ?? home_url('/profil/visi-keilmuan/');
 $admisi_btn2_label = $cfg['admisi_btn2_label'] ?? 'Masuk BK-Connect ↗';
 $admisi_btn2_url   = $cfg['admisi_btn2_url'] ?? 'https://bk-connect-fipunm.vercel.app/auth';
 ?>

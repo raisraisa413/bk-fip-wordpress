@@ -166,7 +166,7 @@ if (!function_exists('ppb_resolve_canonical_item_url')) {
                 return home_url('/profil/visi-keilmuan/');
             }
             if (strpos($t, 'visi') !== false) {
-                return home_url('/profil/visi-misi/');
+                return home_url('/profil/visi-keilmuan/');
             }
             if (strpos($t, 'struktur') !== false) {
                 return home_url('/profil/struktur/');
@@ -543,7 +543,7 @@ if (!function_exists('ppb_get_default_mega_menu_data')) {
                         'icon'    => 'mail',
                         'items'   => [
                             ['title' => 'Persuratan & SOP Layanan', 'url' => home_url('/layanan/persuratan/'), 'subtitle' => 'Template F-01..F-06 S1/S2/S3 & alur SOP resmi', 'icon' => 'mail', 'badge' => ''],
-                            ['title' => 'Laboratorium BK & Alat Tes', 'url' => home_url('/laboratorium/'), 'subtitle' => '4 bilik one-way mirror, IST/CFIT & studio', 'icon' => 'lab', 'badge' => ''],
+                            ['title' => 'Laboratorium BK & Alat Tes', 'url' => home_url('/lab-bk/'), 'subtitle' => '4 bilik one-way mirror, IST/CFIT & studio', 'icon' => 'lab', 'badge' => ''],
                             ['title' => 'E-Library & Modul PDF', 'url' => home_url('/e-library/'), 'subtitle' => 'Arsip modul kuliah & pedoman tugas akhir', 'icon' => 'folder', 'badge' => 'Digital'],
                             ['title' => '7 Jurus BK: Canvas RPL', 'url' => home_url('/layanan/7jurusbk/'), 'subtitle' => 'Desain layanan BK, ARKA & ekspor RPL/LKPD PDF', 'icon' => 'compass', 'badge' => 'Baru'],
                         ],

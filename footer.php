@@ -59,7 +59,7 @@ $portal_auth_url   = $bk_cfg['portal_auth_url']   ?? get_option('bk_portal_auth_
                 <div class="bk-footer-kicker">Layanan &amp; Portal</div>
                 <ul class="bk-footer-links">
                     <li><a href="<?php echo esc_url(home_url('/layanan/persuratan/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> Persuratan F-01..F-06 &amp; SOP</a></li>
-                    <li><a href="<?php echo esc_url(home_url('/laboratorium/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> Laboratorium BK &amp; Alat Tes</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/lab-bk/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> Laboratorium BK &amp; Alat Tes</a></li>
                     <li><a href="<?php echo esc_url(home_url('/e-library/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> E-Library &amp; Repositori Modul</a></li>
                     <li><a href="<?php echo esc_url($sipadu_url); ?>" target="_blank" rel="noopener"><span class="bk-footer-chev">&rsaquo;</span> Portal SIPADU Daring ↗</a></li>
                     <li><a href="<?php echo esc_url($portal_auth_url); ?>" target="_blank" rel="noopener"><span class="bk-footer-chev">&rsaquo;</span> Masuk Portal BK-Connect ↗</a></li>
