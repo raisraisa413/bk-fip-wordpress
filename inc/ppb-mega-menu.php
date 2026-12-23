@@ -424,8 +424,13 @@ if (!function_exists('ppb_get_default_mega_menu_data')) {
      * 4. Layanan & Warta (3 kolom — Persuratan, Lab BK, SIPADU & Warta)
      */
     function ppb_get_default_mega_menu_data() {
-        $spotlights = ppb_get_mega_menu_spotlights();
-        $sipadu_url = get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu');
+        $spotlights       = ppb_get_mega_menu_spotlights();
+        $sipadu_url       = function_exists('ppb_get_active_sipadu_url')
+            ? ppb_get_active_sipadu_url()
+            : get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu');
+        $sipadu_local_url = home_url('/sipadu/');
+        $sipadu_mode      = get_option('ppb_layanan_sipadu_mode', 'external');
+        $sipadu_is_local  = ($sipadu_mode === 'local');
 
         return [
             // 1. BERANDA (Tautan Langsung)
@@ -551,11 +556,18 @@ if (!function_exists('ppb_get_default_mega_menu_data')) {
                     [
                         'heading' => 'Portal, Advokasi & Mutu',
                         'icon'    => 'globe',
-                        'items'   => [
-                            ['title' => 'Portal SIPADU Daring ↗', 'url' => $sipadu_url, 'subtitle' => 'Pengajuan surat, SK bimbingan & layanan daring', 'icon' => 'globe', 'badge' => 'SIPADU ↗', 'target' => '_blank'],
-                            ['title' => 'Perlindungan & Konseling Krisis', 'url' => home_url('/layanan/perlindungan-mahasiswa/'), 'subtitle' => 'Kode etik ABKIN, peer support & Satgas PPKS', 'icon' => 'shield', 'badge' => ''],
-                            ['title' => 'Survei Kepuasan Layanan GPM', 'url' => home_url('/survei/'), 'subtitle' => 'Evaluasi mutu dosen, tendik & layanan per prodi', 'icon' => 'check', 'badge' => ''],
-                        ],
+                        'items'   => $sipadu_is_local
+                            ? [
+                                ['title' => 'SI-PADU-BK (Ujian Proposal & Hasil)', 'url' => $sipadu_url, 'subtitle' => 'Pendaftaran ujian, lacak status & revisi berkas', 'icon' => 'graduation-cap', 'badge' => 'Ujian', 'target' => '_self'],
+                                ['title' => 'Perlindungan & Konseling Krisis', 'url' => home_url('/layanan/perlindungan-mahasiswa/'), 'subtitle' => 'Kode etik ABKIN, peer support & Satgas PPKS', 'icon' => 'shield', 'badge' => ''],
+                                ['title' => 'Survei Kepuasan Layanan GPM', 'url' => home_url('/survei/'), 'subtitle' => 'Evaluasi mutu dosen, tendik & layanan per prodi', 'icon' => 'check', 'badge' => ''],
+                            ]
+                            : [
+                                ['title' => 'SI-PADU-BK (Ujian Proposal & Hasil)', 'url' => $sipadu_local_url, 'subtitle' => 'Pendaftaran ujian, lacak status & revisi berkas', 'icon' => 'graduation-cap', 'badge' => 'Baru', 'target' => '_self'],
+                                ['title' => 'Portal SIPADU Daring ↗', 'url' => $sipadu_url, 'subtitle' => 'Pengajuan surat, SK bimbingan & layanan daring', 'icon' => 'globe', 'badge' => 'SIPADU ↗', 'target' => '_blank'],
+                                ['title' => 'Perlindungan & Konseling Krisis', 'url' => home_url('/layanan/perlindungan-mahasiswa/'), 'subtitle' => 'Kode etik ABKIN, peer support & Satgas PPKS', 'icon' => 'shield', 'badge' => ''],
+                                ['title' => 'Survei Kepuasan Layanan GPM', 'url' => home_url('/survei/'), 'subtitle' => 'Evaluasi mutu dosen, tendik & layanan per prodi', 'icon' => 'check', 'badge' => ''],
+                            ],
                     ],
                     [
                         'heading' => 'Warta & Prestasi',
@@ -778,6 +790,110 @@ if (!function_exists('ppb_get_nav_tree')) {
                 $tree[] = $top;
             }
         }
+
+        // 3. Sinkronkan tautan SI-PADU-BK di menu (termasuk menu DB yang sudah tersimpan)
+        $sipadu_mode      = get_option('ppb_layanan_sipadu_mode', 'external');
+        $sipadu_local_raw = (string) get_option('ppb_layanan_sipadu_local_url', home_url('/sipadu/'));
+        $sipadu_local_url = (trim($sipadu_local_raw) !== '') ? esc_url_raw($sipadu_local_raw) : home_url('/sipadu/');
+        $sipadu_active    = function_exists('ppb_get_active_sipadu_url') ? ppb_get_active_sipadu_url() : $sipadu_local_url;
+        $home_host        = strtolower((string) parse_url(home_url(), PHP_URL_HOST));
+        $active_host      = strtolower((string) parse_url($sipadu_active, PHP_URL_HOST));
+        $sipadu_is_local  = ($sipadu_mode === 'local') || ($active_host !== '' && $home_host !== '' && $active_host === $home_host);
+        $is_on_sipadu     = (!$is_home && ($current_path === 'sipadu' || $current_path === 'layanan/sipadu'));
+
+        foreach ($tree as &$top_node) {
+            if (empty($top_node['sections']) || !is_array($top_node['sections'])) {
+                continue;
+            }
+            $top_key   = strtolower((string) ($top_node['key'] ?? ''));
+            $top_title = strtolower((string) ($top_node['title'] ?? ''));
+            if ($top_key !== 'layanan' && strpos($top_title, 'layanan') === false) {
+                continue;
+            }
+
+            $has_local_sipadu = false;
+            $target_sec_idx   = null;
+
+            foreach ($top_node['sections'] as $si => &$sec_ref) {
+                $heading_l = strtolower((string) ($sec_ref['heading'] ?? ''));
+                if ($target_sec_idx === null && (strpos($heading_l, 'portal') !== false || strpos($heading_l, 'advokasi') !== false)) {
+                    $target_sec_idx = $si;
+                }
+                if (empty($sec_ref['items']) || !is_array($sec_ref['items'])) {
+                    continue;
+                }
+                foreach ($sec_ref['items'] as &$leaf_ref) {
+                    $l_url   = (string) ($leaf_ref['url'] ?? '');
+                    $l_title = strtolower((string) ($leaf_ref['title'] ?? ''));
+                    $l_path  = trim((string) parse_url($l_url, PHP_URL_PATH), '/');
+                    $l_host  = strtolower((string) parse_url($l_url, PHP_URL_HOST));
+
+                    // Cek apakah sudah ada link internal ke /sipadu/
+                    if (($l_host === '' || $l_host === $home_host) && ($l_path === 'sipadu' || $l_path === 'layanan/sipadu' || substr($l_path, -7) === '/sipadu')) {
+                        $has_local_sipadu = true;
+                        $leaf_ref['target'] = '_self';
+                        if ($is_on_sipadu) {
+                            $leaf_ref['is_active'] = true;
+                            $top_node['is_active'] = true;
+                        }
+                        continue;
+                    }
+
+                    // Deteksi item SIPADU lama yang masih mengarah ke Vercel eksternal
+                    if (strpos($l_host, 'vercel.app') !== false && strpos($l_url, 'sipadu') !== false) {
+                        if ($target_sec_idx === null) {
+                            $target_sec_idx = $si;
+                        }
+                        if ($sipadu_is_local) {
+                            $leaf_ref['title']     = 'SI-PADU-BK (Ujian Proposal & Hasil)';
+                            $leaf_ref['subtitle']  = 'Pendaftaran ujian, lacak status & revisi berkas';
+                            $leaf_ref['url']       = $sipadu_active;
+                            $leaf_ref['target']    = '_self';
+                            $leaf_ref['badge']     = 'Ujian';
+                            $leaf_ref['icon']      = 'graduation-cap';
+                            $has_local_sipadu      = true;
+                            if ($is_on_sipadu) {
+                                $leaf_ref['is_active'] = true;
+                                $top_node['is_active'] = true;
+                            }
+                        } elseif (strpos($l_title, 'sipadu') !== false) {
+                            $leaf_ref['url'] = $sipadu_active;
+                        }
+                    }
+                }
+                unset($leaf_ref);
+            }
+            unset($sec_ref);
+
+            // Bila mode masih eksternal & belum ada tautan lokal /sipadu/, sisipkan otomatis
+            if (!$has_local_sipadu) {
+                if ($target_sec_idx === null) {
+                    $target_sec_idx = isset($top_node['sections'][1]) ? 1 : 0;
+                }
+                $local_item = [
+                    'id'        => 0,
+                    'title'     => 'SI-PADU-BK (Ujian Proposal & Hasil)',
+                    'url'       => $sipadu_local_url,
+                    'target'    => '_self',
+                    'badge'     => 'Baru',
+                    'subtitle'  => 'Pendaftaran ujian, lacak status & revisi berkas',
+                    'icon'      => 'graduation-cap',
+                    'mega_cols' => 0,
+                    'is_mega'   => false,
+                    'is_active' => $is_on_sipadu,
+                    'classes'   => [],
+                    'children'  => [],
+                ];
+                if (!isset($top_node['sections'][$target_sec_idx]['items']) || !is_array($top_node['sections'][$target_sec_idx]['items'])) {
+                    $top_node['sections'][$target_sec_idx]['items'] = [];
+                }
+                array_unshift($top_node['sections'][$target_sec_idx]['items'], $local_item);
+                if ($is_on_sipadu) {
+                    $top_node['is_active'] = true;
+                }
+            }
+        }
+        unset($top_node);
 
         return $tree;
     }
