@@ -1955,6 +1955,27 @@ add_filter('template_include', function($template) {
             }
         }
 
+        // 3.1. SI-PADU-BK PORTAL ROUTING (/sipadu/, /layanan/sipadu/)
+        if ($elib_path === 'sipadu' || $elib_path === 'layanan/sipadu' || is_page('sipadu') || is_page_template('page-sipadu.php')) {
+            global $wp_query, $bk_is_sipadu_portal;
+            $bk_is_sipadu_portal = true;
+            if (!defined('DONOTCACHEPAGE')) {
+                define('DONOTCACHEPAGE', true);
+            }
+            $wp_query->is_404 = false;
+            $wp_query->is_page = true;
+            $wp_query->is_singular = true;
+            $wp_query->is_home = false;
+            $wp_query->is_archive = false;
+            $wp_query->is_post_type_archive = false;
+            status_header(200);
+
+            $sipadu_tpl = get_template_directory() . '/page-sipadu.php';
+            if (file_exists($sipadu_tpl)) {
+                return $sipadu_tpl;
+            }
+        }
+
         // 3a. REDIRECT /profil/visi-misi & /visi-misi -> /profil/visi-keilmuan/ (IAPSK 3.0)
         if ($path === 'profil/visi-misi' || $path === 'visi-misi') {
             wp_safe_redirect(home_url('/profil/visi-keilmuan/'), 301);
@@ -2408,7 +2429,7 @@ add_filter('redirect_canonical', function($redirect_url, $requested_url) {
 
 // Set document title for Single Dosen Profile, Dosen Roster Directory, and E-Library
 add_filter('document_title_parts', function($title_parts) {
-    global $current_dosen, $current_elibrary_item, $bk_is_elibrary_catalog;
+    global $current_dosen, $current_elibrary_item, $bk_is_elibrary_catalog, $bk_is_sipadu_portal;
     if (!empty($current_dosen) && is_array($current_dosen) && !empty($current_dosen['nama_lengkap'])) {
         $title_parts['title'] = $current_dosen['nama_lengkap'] . ' - Profil & Rekam Jejak Dosen';
     } elseif (function_exists('bk_fip_is_dosen_roster_page') && bk_fip_is_dosen_roster_page()) {
@@ -2417,6 +2438,8 @@ add_filter('document_title_parts', function($title_parts) {
         $title_parts['title'] = $current_elibrary_item['title'] . ' — E-Library Prodi BK';
     } elseif (!empty($bk_is_elibrary_catalog)) {
         $title_parts['title'] = 'E-Library & Repositori Digital Prodi BK';
+    } elseif (!empty($bk_is_sipadu_portal)) {
+        $title_parts['title'] = 'SI-PADU-BK — Pendaftaran Ujian Proposal & Hasil';
     }
     return $title_parts;
 }, 99);
