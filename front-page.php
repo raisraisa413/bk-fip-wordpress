@@ -64,13 +64,13 @@ $kajur_nama    = $cfg['kajur_nama'] ?? 'Dr. Suciani Latif, M.Pd.';
 $kajur_jabatan = $cfg['kajur_jabatan'] ?? 'KETUA JURUSAN PPB FIP UNM';
 $kajur_link    = $cfg['kajur_link'] ?? home_url('/profil/struktur/');
 
-$admisi_kicker     = $cfg['admisi_kicker'] ?? 'Admisi UNM & BK-Connect';
-$admisi_title      = $cfg['admisi_title'] ?? 'Penerimaan Mahasiswa Baru & Portal Akademik';
-$admisi_desc       = $cfg['admisi_desc'] ?? 'Jalur SNBP, SNBT, Ujian Mandiri (S1), serta Pascasarjana S2 & S3 Bimbingan dan Konseling — terhubung ke SIPADU & Asesmen BK-Connect.';
+$admisi_kicker     = $cfg['admisi_kicker'] ?? 'Admisi UNM & SI-PADU-BK';
+$admisi_title      = $cfg['admisi_title'] ?? 'Penerimaan Mahasiswa Baru & Pendaftaran Ujian';
+$admisi_desc       = $cfg['admisi_desc'] ?? 'Jalur SNBP, SNBT, Ujian Mandiri (S1), serta Pascasarjana S2 & S3 Bimbingan dan Konseling — terhubung ke pendaftaran ujian SI-PADU-BK.';
 $admisi_btn1_label = $cfg['admisi_btn1_label'] ?? 'Pelajari Profil Prodi →';
 $admisi_btn1_url   = $cfg['admisi_btn1_url'] ?? home_url('/profil/visi-keilmuan/');
-$admisi_btn2_label = $cfg['admisi_btn2_label'] ?? 'Masuk BK-Connect ↗';
-$admisi_btn2_url   = $cfg['admisi_btn2_url'] ?? 'https://bk-connect-fipunm.vercel.app/auth';
+$admisi_btn2_label = $cfg['admisi_btn2_label'] ?? 'SI-PADU-BK (Ujian) →';
+$admisi_btn2_url   = $cfg['admisi_btn2_url'] ?? home_url('/sipadu/');
 ?>
 <main id="bk-front-page" class="bk-sans" data-wfie-page-locked="true" data-ppb-admin-label="Teks &amp; Seksi Beranda" data-ppb-admin-url="<?php echo esc_url(admin_url('admin.php?page=bk-pengaturan-beranda')); ?>" style="background-color: var(--bg-canvas, #FAF8F5); margin-top: 0; padding-top: 0;">
 
@@ -659,7 +659,7 @@ $admisi_btn2_url   = $cfg['admisi_btn2_url'] ?? 'https://bk-connect-fipunm.verce
                 <?php endforeach; ?>
             </div>
 
-            <aside class="bk-admisi-strip" aria-label="Informasi Admisi dan BK-Connect">
+            <aside class="bk-admisi-strip" aria-label="Informasi Admisi dan SI-PADU-BK">
                 <div>
                     <div class="bk-kicker" style="margin-bottom:4px;"><?php echo esc_html($admisi_kicker); ?></div>
                     <h3 class="bk-font-display" style="font-size:20px;margin:0 0 4px;color:var(--text-primary, #111C16);"><?php echo esc_html($admisi_title); ?></h3>
@@ -667,7 +667,8 @@ $admisi_btn2_url   = $cfg['admisi_btn2_url'] ?? 'https://bk-connect-fipunm.verce
                 </div>
                 <div class="bk-admisi-strip-actions">
                     <a href="<?php echo esc_url($admisi_btn1_url); ?>" class="bk-btn bk-btn-secondary bk-btn-sm"><?php echo esc_html($admisi_btn1_label); ?></a>
-                    <a href="<?php echo esc_url($admisi_btn2_url); ?>" target="_blank" rel="noopener noreferrer" class="bk-btn bk-btn-primary bk-btn-sm"><?php echo esc_html($admisi_btn2_label); ?></a>
+                    <?php $btn2_ext = (strtolower((string) parse_url($admisi_btn2_url, PHP_URL_HOST)) !== '' && strtolower((string) parse_url($admisi_btn2_url, PHP_URL_HOST)) !== strtolower((string) parse_url(home_url(), PHP_URL_HOST))); ?>
+                    <a href="<?php echo esc_url($admisi_btn2_url); ?>"<?php echo $btn2_ext ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="bk-btn bk-btn-primary bk-btn-sm"><?php echo esc_html($admisi_btn2_label); ?></a>
                 </div>
             </aside>
         </div>

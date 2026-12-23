@@ -132,7 +132,7 @@ if (!function_exists('bk_fip_get_homepage_defaults')) {
             'top_strip_badge' => 'BK-CONNECT',
             'top_strip_text'  => 'Ekosistem digital layanan akademik & konseling Jurusan PPB FIP UNM',
             'portal_auth_url' => 'https://bk-connect-fipunm.vercel.app/auth',
-            'sipadu_url'      => 'https://bk-connect-fipunm.vercel.app/sipadu',
+            'sipadu_url'      => home_url('/sipadu/'),
             'stats' => array(
                 array('code' => '01 // MUTU',      'badge' => 'LAMDIK', 'number' => 'Unggul',       'desc' => 'Terakreditasi Unggul S1 & S2. Baik Sekali S3'),
                 array('code' => '02 // SEJARAH',   'badge' => 'EST.',   'number' => '1969',         'desc' => '57 tahun melahirkan konselor & pendidik Nusantara'),
@@ -347,7 +347,7 @@ if (!function_exists('bk_fip_get_search_index')) {
         // 5. Lab BK
         $add('Lab BK', 'Peminjaman Alat Tes Psikologi', 'IST, CFIT, RMIB, SDS', home_url('/lab-bk/'));
         $add('Lab BK', 'Reservasi Bilik Mikrokonseling', '4 bilik one-way mirror', home_url('/lab-bk/'));
-        $add('Layanan', 'Portal SIPADU Daring', 'Pendaftaran Ujian Proposal & Hasil', function_exists('ppb_get_active_sipadu_url') ? ppb_get_active_sipadu_url() : get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu'));
+        $add('Layanan', 'SI-PADU-BK (Pendaftaran Ujian)', 'Pendaftaran Ujian Proposal & Hasil', function_exists('ppb_get_active_sipadu_url') ? ppb_get_active_sipadu_url() : home_url('/sipadu/'));
 
         // 6. Recent posts
         $recent = get_posts(array('numberposts' => 12, 'post_status' => 'publish', 'post_type' => array('post', 'berita'), 'suppress_filters' => false));

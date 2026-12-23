@@ -11,12 +11,6 @@ $footer_akreditasi = $bk_cfg['footer_akreditasi'] ?? get_option('bk_footer_akred
 $footer_copyright  = $bk_cfg['footer_copyright']  ?? get_option('bk_footer_copyright', '© ' . gmdate('Y') . ' Jurusan Psikologi Pendidikan dan Bimbingan · FIP Universitas Negeri Makassar');
 $sipadu_local_raw  = (string) get_option('ppb_layanan_sipadu_local_url', home_url('/sipadu/'));
 $sipadu_local_url  = (trim($sipadu_local_raw) !== '') ? esc_url_raw($sipadu_local_raw) : home_url('/sipadu/');
-$sipadu_url        = function_exists('ppb_get_active_sipadu_url')
-    ? ppb_get_active_sipadu_url()
-    : ($bk_cfg['sipadu_url'] ?? get_option('bk_sipadu_url', 'https://bk-connect-fipunm.vercel.app/sipadu'));
-$sipadu_home_host  = strtolower((string) parse_url(home_url(), PHP_URL_HOST));
-$sipadu_act_host   = strtolower((string) parse_url($sipadu_url, PHP_URL_HOST));
-$sipadu_is_local   = (get_option('ppb_layanan_sipadu_mode', 'external') === 'local') || ($sipadu_act_host !== '' && $sipadu_home_host !== '' && $sipadu_act_host === $sipadu_home_host);
 $portal_auth_url   = $bk_cfg['portal_auth_url']   ?? get_option('bk_portal_auth_url', 'https://bk-connect-fipunm.vercel.app/auth');
 ?>
 
@@ -68,12 +62,7 @@ $portal_auth_url   = $bk_cfg['portal_auth_url']   ?? get_option('bk_portal_auth_
                     <li><a href="<?php echo esc_url(home_url('/layanan/persuratan/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> Persuratan F-01..F-06 &amp; SOP</a></li>
                     <li><a href="<?php echo esc_url(home_url('/lab-bk/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> Laboratorium BK &amp; Alat Tes</a></li>
                     <li><a href="<?php echo esc_url(home_url('/e-library/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> E-Library &amp; Repositori Modul</a></li>
-                    <?php if ($sipadu_is_local) : ?>
-                    <li><a href="<?php echo esc_url($sipadu_url); ?>"><span class="bk-footer-chev">&rsaquo;</span> SI-PADU-BK (Pendaftaran Ujian)</a></li>
-                    <?php else : ?>
                     <li><a href="<?php echo esc_url($sipadu_local_url); ?>"><span class="bk-footer-chev">&rsaquo;</span> SI-PADU-BK (Pendaftaran Ujian)</a></li>
-                    <li><a href="<?php echo esc_url($sipadu_url); ?>" target="_blank" rel="noopener"><span class="bk-footer-chev">&rsaquo;</span> Portal SIPADU Daring ↗</a></li>
-                    <?php endif; ?>
                     <li><a href="<?php echo esc_url($portal_auth_url); ?>" target="_blank" rel="noopener"><span class="bk-footer-chev">&rsaquo;</span> Masuk Portal BK-Connect ↗</a></li>
                     <li><a href="<?php echo esc_url(home_url('/berita/')); ?>"><span class="bk-footer-chev">&rsaquo;</span> Berita &amp; Pengumuman Resmi</a></li>
                 </ul>
